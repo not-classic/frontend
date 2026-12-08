@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+
+/*
+ * NOT CLASSIC — design tokens
+ * Noir dominant, rouge rare (CTA / rupture), blanc. Titres capitales condensées, texte linéaire sobre.
+ */
+@theme {
+  --color-ink: #111111;
+  --color-ink-soft: #1c1c1c;
+  --color-ink-line: #2a2a2a;
+  --color-signal: #e30613;
+  --color-signal-dark: #b8050f;
+  --color-paper: #ffffff;
+  --color-mute: #8a8a8a;
+
+  /* Polices auto-hébergées prévues au Sprint 1 ; repli système condensé en attendant */
+  --font-display: 'Anton', 'Bebas Neue', 'Oswald', Impact, 'Arial Narrow Bold', 'Helvetica Neue Condensed', sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  --tracking-display: 0.02em;
+  --tracking-label: 0.22em;
+
+  --ease-slow: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-signal);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-display);
+    line-height: 0.95;
+  }
+}
+
+@layer components {
+  .label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+  }
+
+  /* CTA principal : le rouge est rare, il signale l'action */
+  .btn-signal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0 2rem;
+    background-color: var(--color-signal);
+    color: var(--color-paper);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    transition: background-color 400ms var(--ease-slow);
+  }
+  .btn-signal:hover {
+    background-color: var(--color-signal-dark);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0 2rem;
+    border: 1px solid var(--color-paper);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    transition:
+      background-color 400ms var(--ease-slow),
+      color 400ms var(--ease-slow);
+  }
+  .btn-ghost:hover {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "brand": {
+    "slogan": "THINK DIFFERENT. WEAR DIFFERENT.",
+    "tagline": "NOT EVERYONE IS BUILT TO BE CLASSIC."
+  },
+  "nav": {
+    "home": "HOME",
+    "shop": "SHOP",
+    "studio": "CUSTOM STUDIO",
+    "mindset": "OUR MINDSET",
+    "contact": "CONTACT",
+    "cart": "Cart",
+    "menu": "Menu",
+    "close": "Close",
+    "language": "Language",
+    "skipToContent": "Skip to content"
+  },
+  "home": {
+    "explore": "EXPLORE THE COLLECTION",
+    "latestCollections": "Latest collections",
+    "exclusives": "Exclusive pieces",
+    "philosophy": "The philosophy",
+    "philosophyBody": "NOT CLASSIC is not a clothing brand. It is a mindset: difference, ambition, independence of mind."
+  },
+  "shop": {
+    "title": "Shop",
+    "intro": "T-shirts, polos, hoodies, jackets. Limited editions and special collections."
+  },
+  "studio": {
+    "title": "Custom Studio",
+    "intro": "Build your piece. Pick the garment, the colour, the design, the placement. No one else will wear the same."
+  },
+  "mindset": {
+    "title": "Our Mindset",
+    "intro": "Think different. Wear different."
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "A question, a collaboration, a special order? Write to us."
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "origin": "Ouagadougou — Burkina Faso. Worldwide shipping."
+  },
+  "common": {
+    "comingSoon": "Coming soon.",
+    "loading": "Loading…",
+    "error": "Something went wrong.",
+    "retry": "Retry"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist. Or not yet.",
+    "back": "Back to home"
+  }
+}
