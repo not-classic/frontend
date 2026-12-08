@@ -5,6 +5,8 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 import { queryClient } from '@/app/queryClient'
 import { router } from '@/app/router'
+import '@fontsource/anton/400.css'
+import '@fontsource-variable/inter'
 import '@/i18n'
 import '@/styles/index.css'
 

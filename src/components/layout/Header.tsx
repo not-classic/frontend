@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useCartStore } from '@/stores/cartStore'
 import { LanguageSwitch } from './LanguageSwitch'
 import { NAV_ITEMS } from './navItems'
 
@@ -9,6 +10,7 @@ export function Header() {
   const { t } = useTranslation()
   const location = useLocation()
   const reduce = useReducedMotion()
+  const cartCount = useCartStore((s) => s.lines.reduce((sum, l) => sum + l.quantity, 0))
   const [scrolled, setScrolled] = useState(false)
   const [openAt, setOpenAt] = useState<string | null>(null)
   // Le menu mobile se ferme de lui-même dès que l'URL change
@@ -46,7 +48,7 @@ export function Header() {
           <img src="/brand/logo-white.webp" alt="NOT CLASSIC" width={1101} height={659} className="h-9 w-auto md:h-11" />
         </Link>
 
-        <nav aria-label="Navigation principale" className="hidden lg:block">
+        <nav aria-label={t('nav.main')} className="hidden lg:block">
           <ul className="flex items-center gap-10">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
@@ -70,6 +72,10 @@ export function Header() {
 
         <div className="flex items-center gap-6">
           <LanguageSwitch className="hidden lg:flex" />
+          {/* Compteur du panier local ; la page panier arrive au Sprint 3 */}
+          <span className="label" aria-label={t('nav.cartCount', { count: cartCount })}>
+            {t('nav.cart')} <span className={cartCount > 0 ? 'text-signal' : 'text-mute'}>({cartCount})</span>
+          </span>
           <button
             type="button"
             className="label lg:hidden"
@@ -86,7 +92,7 @@ export function Header() {
         {open && (
           <motion.nav
             id="mobile-menu"
-            aria-label="Navigation mobile"
+            aria-label={t('nav.mobile')}
             className="fixed inset-0 top-16 z-40 flex flex-col justify-between bg-ink px-5 pb-10 pt-8 lg:hidden"
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}

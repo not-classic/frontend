@@ -11,7 +11,7 @@ export function Footer() {
           <p className="font-display text-4xl uppercase md:text-6xl">{t('brand.slogan')}</p>
           <p className="mt-6 max-w-md text-sm text-mute">{t('footer.origin')}</p>
         </div>
-        <nav aria-label="Pied de page">
+        <nav aria-label={t('nav.footer')}>
           <ul className="flex flex-col gap-3">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>

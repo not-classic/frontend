@@ -37,6 +37,18 @@ async function refreshAccessToken(): Promise<string | null> {
   }
 }
 
+/**
+ * Restaure la session au chargement (l'access token n'est gardé qu'en mémoire) à partir du refresh token persisté.
+ * Retourne true si une session valide est disponible.
+ */
+export async function restoreSession(): Promise<boolean> {
+  if (useAuthStore.getState().accessToken) return true
+  refreshing ??= refreshAccessToken().finally(() => {
+    refreshing = null
+  })
+  return (await refreshing) !== null
+}
+
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
 
 api.interceptors.response.use(
