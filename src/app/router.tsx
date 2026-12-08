@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
 
 /** Code-splitting par route (ENF-02) via le chargement paresseux natif de React Router. */
@@ -13,10 +13,26 @@ export const router = createBrowserRouter([
     children: [
       { index: true, lazy: page(() => import('@/pages/HomePage')) },
       { path: 'shop', lazy: page(() => import('@/pages/ShopPage')) },
+      { path: 'shop/:slug', lazy: page(() => import('@/pages/ProductPage')) },
       { path: 'studio', lazy: page(() => import('@/pages/StudioPage')) },
       { path: 'mindset', lazy: page(() => import('@/pages/MindsetPage')) },
       { path: 'contact', lazy: page(() => import('@/pages/ContactPage')) },
       { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
+    ],
+  },
+  // Back-office : bundle séparé, jamais chargé par les visiteurs de la boutique
+  { path: 'admin/login', lazy: page(() => import('@/admin/AdminLoginPage')) },
+  {
+    path: 'admin',
+    lazy: page(() => import('@/admin/AdminLayout')),
+    children: [
+      { index: true, element: <Navigate to="products" replace /> },
+      { path: 'products', lazy: page(() => import('@/admin/ProductsPage')) },
+      { path: 'products/:id', lazy: page(() => import('@/admin/ProductEditPage')) },
+      { path: 'collections', lazy: async () => ({ Component: (await import('@/admin/CollectionsPage')).CollectionsListPage }) },
+      { path: 'collections/:id', lazy: async () => ({ Component: (await import('@/admin/CollectionsPage')).CollectionEditPage }) },
+      { path: 'categories', lazy: page(() => import('@/admin/CategoriesPage')) },
+      { path: 'settings', lazy: page(() => import('@/admin/SettingsPage')) },
     ],
   },
 ])
