@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SplitText } from '@/components/motion/SplitText'
 import { Price } from '@/components/shop/Price'
-import { checkoutApi, PLACED, type OrderDetail, type PaymentMethod } from '@/lib/api/checkout'
+import { TicketCard } from '@/components/events/TicketCard'
+import { checkoutApi, PLACED, type OrderDetail, type PaymentMethod, type Ticket } from '@/lib/api/checkout'
 import { toProblem } from '@/lib/api/client'
 
 const STUDIO_BACKDROP = '#d6d5d1'
@@ -38,6 +39,12 @@ export default function OrderPage() {
     queryFn: () => checkoutApi.confirmation(number),
     enabled: status.isSuccess,
   })
+  const ticketOrder = detail.data?.kind === 'TICKETS'
+  const tickets = useQuery({
+    queryKey: ['order', number, 'tickets'],
+    queryFn: () => checkoutApi.tickets(number),
+    enabled: placed && ticketOrder,
+  })
 
   useEffect(() => {
     document.title = `${number} — NOT CLASSIC`
@@ -68,7 +75,9 @@ export default function OrderPage() {
   return (
     <Shell>
       <p className="label text-mute">{t('order.number', { number })}</p>
-      {placed ? (
+      {placed && ticketOrder ? (
+        <TicketsReady email={detail.data?.email} tickets={tickets.data} loading={tickets.isPending} />
+      ) : placed ? (
         <Welcome order={detail.data} cashOnDelivery={s.orderStatus === 'CONFIRMEE'} />
       ) : s.orderStatus === 'ANNULEE' ? (
         <div className="mt-6">
@@ -129,6 +138,20 @@ function Welcome({ order, cashOnDelivery }: { order?: OrderDetail; cashOnDeliver
           JOIN NOT CLASSIC MINDSET
         </a>
       )}
+    </div>
+  )
+}
+
+function TicketsReady({ email, tickets, loading }: { email?: string; tickets?: Ticket[]; loading: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <div className="mt-6" aria-live="polite">
+      <SplitText text={t('tickets.readyTitle')} className="text-6xl leading-[0.9] md:text-8xl" trigger="mount" />
+      <p className="mt-6 max-w-xl text-lg text-mute">{t('tickets.readyBody', { email: email ?? '' })}</p>
+      <div className="mt-12 grid gap-6 xl:grid-cols-2">
+        {loading && <div className="h-64 animate-pulse bg-ink-soft" />}
+        {tickets?.map((ticket) => <TicketCard key={ticket.code} ticket={ticket} />)}
+      </div>
     </div>
   )
 }
@@ -198,16 +221,18 @@ function Recap({ order }: { order: OrderDetail }) {
       <div className="space-y-6 text-sm">
         <dl className="space-y-2">
           <div className="flex justify-between"><dt className="text-mute">{t('cart.subtotal')}</dt><dd><Price money={order.subtotal} /></dd></div>
-          <div className="flex justify-between"><dt className="text-mute">{t('checkout.shipping')}</dt><dd>{order.shippingFee.amount === 0 ? t('checkout.free') : <Price money={order.shippingFee} />}</dd></div>
+          {order.kind === 'MERCHANDISE' && <div className="flex justify-between"><dt className="text-mute">{t('checkout.shipping')}</dt><dd>{order.shippingFee.amount === 0 ? t('checkout.free') : <Price money={order.shippingFee} />}</dd></div>}
           {order.discount.amount > 0 && <div className="flex justify-between"><dt className="text-mute">{t('checkout.discount')}</dt><dd>− <Price money={order.discount} /></dd></div>}
           <div className="flex items-baseline justify-between border-t border-ink-line pt-3"><dt className="label">{t('checkout.total')}</dt><dd><Price money={order.total} className="font-display text-3xl" /></dd></div>
         </dl>
-        <div>
-          <p className="label mb-2 text-mute">{t('checkout.delivery')}</p>
-          <p>{a.fullName}</p>
-          <p className="text-mute">{[a.line1, a.line2, a.city].filter(Boolean).join(', ')}</p>
-          {order.shippingMethod && <p className="mt-2 text-mute">{order.shippingMethod}</p>}
-        </div>
+        {order.kind === 'MERCHANDISE' && (
+          <div>
+            <p className="label mb-2 text-mute">{t('checkout.delivery')}</p>
+            <p>{a.fullName}</p>
+            <p className="text-mute">{[a.line1, a.line2, a.city].filter(Boolean).join(', ')}</p>
+            {order.shippingMethod && <p className="mt-2 text-mute">{order.shippingMethod}</p>}
+          </div>
+        )}
       </div>
     </section>
   )

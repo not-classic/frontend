@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Modal } from '@/components/ui/Modal'
 import { useCartDrawer, useCartStore } from '@/stores/cartStore'
-import { CartLines } from './CartLines'
-import { CartSummary } from './CartSummary'
+import { CartSections } from './CartSummary'
 
 /** Tiroir panier : s'ouvre depuis le header et après chaque ajout (fiche produit, Custom Studio). */
 export function CartDrawer() {
@@ -18,8 +17,7 @@ export function CartDrawer() {
         <EmptyCart onNavigate={closeCart} />
       ) : (
         <div className="flex flex-col gap-8">
-          <CartLines compact />
-          <CartSummary />
+          <CartSections compact />
           <Link to="/panier" onClick={closeCart} className="btn-ghost w-full">
             {t('cart.viewCart')}
           </Link>

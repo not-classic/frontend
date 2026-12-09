@@ -6,7 +6,8 @@ import { SocialButtons } from '@/components/auth/SocialButtons'
 import { SplitText } from '@/components/motion/SplitText'
 import { Price } from '@/components/shop/Price'
 import { accountApi } from '@/lib/api/account'
-import { useMyOrders } from '@/lib/api/checkout'
+import { TicketCard } from '@/components/events/TicketCard'
+import { useMyOrders, useMyTickets } from '@/lib/api/checkout'
 import { restoreSession, toProblem } from '@/lib/api/client'
 import type { AuthResponse } from '@/lib/api/types'
 import { useAuthStore } from '@/stores/authStore'
@@ -142,6 +143,8 @@ function Profile() {
         </button>
       </div>
 
+      <MyTickets />
+
       <MyOrders />
 
       <section className="mt-24" aria-labelledby="my-creations">
@@ -201,6 +204,24 @@ function MyOrders() {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+function MyTickets() {
+  const { t } = useTranslation()
+  const tickets = useMyTickets(true)
+  if (!tickets.data || tickets.data.length === 0) return null
+  const upcoming = tickets.data.filter((ticket) => new Date(ticket.endsAt ?? ticket.startsAt) > new Date())
+  const shown = upcoming.length > 0 ? upcoming : tickets.data.slice(0, 2)
+  return (
+    <section className="mt-24" aria-labelledby="my-tickets">
+      <h2 id="my-tickets" className="text-4xl md:text-6xl">{t('tickets.mine')}</h2>
+      <div className="mt-8 grid gap-6 xl:grid-cols-2">
+        {shown.map((ticket) => (
+          <TicketCard key={ticket.code} ticket={ticket} />
+        ))}
+      </div>
     </section>
   )
 }

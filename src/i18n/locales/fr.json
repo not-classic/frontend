@@ -205,7 +205,15 @@
     "empty": "Ton panier est vide.",
     "emptyHint": "Explore la collection ou compose ta propre pièce dans le Custom Studio.",
     "ticket": "Billet",
-    "paymentNote": "Orange Money, Moov Money, carte bancaire ou paiement à la livraison (Ouagadougou)."
+    "paymentNote": "Orange Money, Moov Money, carte bancaire ou paiement à la livraison (Ouagadougou).",
+    "tickets_one": "{{count}} billet",
+    "tickets_other": "{{count}} billets",
+    "ticketsNote": "Billets nominatifs envoyés par e-mail avec leur QR code. Les articles inclus se récupèrent sur place.",
+    "checkoutTickets": "Acheter les billets",
+    "ticketsPaymentNote": "Orange Money, Moov Money ou carte bancaire.",
+    "ticketsTitle": "Billets",
+    "itemsTitle": "Articles",
+    "separateNote": "Articles et billets se commandent séparément : les articles sont livrés, les billets sont envoyés par e-mail."
   },
   "events": {
     "eyebrow": "La communauté, en vrai",
@@ -305,7 +313,8 @@
       "EXPIRED": "Ce code a expiré.",
       "EXHAUSTED": "Ce code a atteint sa limite.",
       "MIN_ORDER": "Montant minimum non atteint pour ce code."
-    }
+    },
+    "onlyTickets": "Ton panier ne contient que des billets : ils se commandent dans la billetterie."
   },
   "order": {
     "number": "Commande {{number}}",
@@ -340,5 +349,24 @@
     "approve": "Valider le paiement",
     "decline": "Refuser",
     "back": "Retour à la boutique"
+  },
+  "ticketCheckout": {
+    "title": "Billets",
+    "holder": "Titulaire",
+    "holderHint": "Les billets sont nominatifs, au nom de l'acheteur : une pièce d'identité peut être demandée à l'entrée.",
+    "emailHint": "Tes billets et leurs QR codes arrivent ici.",
+    "note": "Places réservées 15 minutes pendant le paiement. Billets émis dès le paiement confirmé.",
+    "empty": "Aucun billet dans ton panier."
+  },
+  "tickets": {
+    "readyTitle": "Tes billets sont prêts.",
+    "readyBody": "Ils sont aussi partis par e-mail à {{email}}. Présente le QR code à l'entrée — chaque billet ne sert qu'une fois.",
+    "holder": "Titulaire",
+    "code": "Identifiant",
+    "included": "Article inclus — à retirer sur place",
+    "used": "Utilisé le {{date}}",
+    "cancelled": "Billet annulé",
+    "qrAlt": "QR code du billet {{code}}",
+    "mine": "Mes billets"
   }
 }

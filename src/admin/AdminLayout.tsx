@@ -13,6 +13,7 @@ const NAV = [
   { to: '/admin/studio/garments', label: 'Studio — vêtements' },
   { to: '/admin/studio/designs', label: 'Studio — designs' },
   { to: '/admin/events', label: 'Événements' },
+  { to: '/admin/tickets', label: 'Contrôle billets' },
   { to: '/admin/promo-codes', label: 'Codes promo' },
   { to: '/admin/shipping', label: 'Livraison' },
   { to: '/admin/settings', label: 'Paramètres' },

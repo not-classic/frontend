@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { adminApi, cleanI18n, type I18nText } from '@/lib/api/admin'
 import { eventsAdminApi, type AdminEvent, type AdminTier, type EventStatus } from '@/lib/api/events'
+import { ticketsAdminApi } from '@/lib/api/ticketsAdmin'
 import { formatAmount, fr, fromMinor, toMinor } from './format'
 import { Button, Field, LocalizedField, ProblemBanner, Section, Select, TextInput } from './ui'
 
@@ -264,6 +265,8 @@ function EventForm({ event }: { event?: AdminEvent }) {
         </Section>
       </form>
 
+      {event && <IssuedTickets eventId={event.id} />}
+
       {event ? (
         <TiersSection event={event} onSaved={onSaved} />
       ) : (
@@ -478,6 +481,62 @@ function TiersSection({ event, onSaved }: { event: AdminEvent; onSaved: (e: Admi
             </Button>
           </div>
         </form>
+      )}
+    </Section>
+  )
+}
+
+const TICKET_STATUS = { VALID: 'Valide', USED: 'Utilisé', CANCELLED: 'Annulé' } as const
+
+/** Billets émis pour l'événement : titulaire, catégorie, état, entrée. Le contrôle se fait dans « Contrôle billets ». */
+function IssuedTickets({ eventId }: { eventId: number }) {
+  const list = useQuery({ queryKey: ['admin', 'event', eventId, 'tickets'], queryFn: () => ticketsAdminApi.forEvent(eventId) })
+  const [q, setQ] = useState('')
+  const rows = (list.data ?? []).filter((t) => !q || `${t.code} ${t.holderName}`.toLowerCase().includes(q.toLowerCase()))
+  const used = list.data?.filter((t) => t.status === 'USED').length ?? 0
+  return (
+    <Section
+      title={`Billets émis (${list.data?.length ?? 0}) · ${used} entrée(s)`}
+      actions={
+        <Link to="/admin/tickets" className="inline-flex h-10 items-center bg-signal px-4 text-xs font-bold uppercase tracking-wider">
+          Contrôler à l’entrée
+        </Link>
+      }
+    >
+      <ProblemBanner problem={list.error} />
+      {list.data && list.data.length === 0 ? (
+        <p className="text-sm text-mute">Aucun billet émis pour l’instant (ils le sont au paiement confirmé).</p>
+      ) : (
+        <>
+          <TextInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un identifiant ou un nom" aria-label="Rechercher" className="mb-4 max-w-sm" />
+          <div className="max-h-96 overflow-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="sticky top-0 bg-ink text-[0.65rem] uppercase tracking-wider text-mute">
+                <tr className="border-b border-ink-line">
+                  <th className="py-2 pr-4 font-bold">Identifiant</th>
+                  <th className="py-2 pr-4 font-bold">Titulaire</th>
+                  <th className="py-2 pr-4 font-bold">Catégorie</th>
+                  <th className="py-2 pr-4 font-bold">Article</th>
+                  <th className="py-2 font-bold">État</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((t) => (
+                  <tr key={t.code} className="border-b border-ink-line">
+                    <td className="py-2 pr-4 font-mono">{t.code}</td>
+                    <td className="py-2 pr-4">{t.holderName}</td>
+                    <td className="py-2 pr-4 text-mute">{t.tierName}</td>
+                    <td className="py-2 pr-4 text-mute">{t.includedItem ?? '—'}</td>
+                    <td className={`py-2 text-xs font-bold uppercase tracking-wider ${t.status === 'VALID' ? 'text-emerald-400' : t.status === 'USED' ? 'text-paper' : 'text-signal'}`}>
+                      {TICKET_STATUS[t.status]}
+                      {t.checkedInAt && <span className="block font-normal normal-case tracking-normal text-mute">{dateFmt.format(new Date(t.checkedInAt))}</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </Section>
   )

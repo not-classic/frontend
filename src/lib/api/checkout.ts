@@ -117,6 +117,7 @@ export interface OrderItem {
 
 export interface OrderDetail {
   number: string
+  kind: 'MERCHANDISE' | 'TICKETS'
   status: OrderStatus
   createdAt: string
   email: string
@@ -136,6 +137,7 @@ export interface OrderDetail {
 
 export interface OrderSummary {
   number: string
+  kind: 'MERCHANDISE' | 'TICKETS'
   status: OrderStatus
   createdAt: string
   total: Money
@@ -188,6 +190,36 @@ export function toLineRequests(lines: LocalCartLine[]): LineRequest[] {
   )
 }
 
+/** Billet nominatif (QR code signé, généré par le serveur). */
+export interface Ticket {
+  code: string
+  qrPayload: string
+  qrImage?: string
+  status: 'VALID' | 'USED' | 'CANCELLED'
+  eventSlug: string
+  eventTitle: string
+  venueName: string
+  city: string
+  startsAt: string
+  endsAt?: string
+  coverImageUrl?: string
+  tierName: string
+  holderName: string
+  includedItem?: string
+  orderId: number
+  checkedInAt?: string
+}
+
+export interface CreateTicketOrder {
+  lines: LineRequest[]
+  fullName: string
+  email: string
+  phone: string
+  country: string
+  promoCode?: string
+  locale: string
+}
+
 export const checkoutApi = {
   quote: (body: { lines: LineRequest[]; country: string; city?: string; shippingMethodId?: number; promoCode?: string }) =>
     post<Quote>('/checkout/quote', body),
@@ -196,6 +228,13 @@ export const checkoutApi = {
     post<StartedPayment>(`/orders/${number}/payments`, { method }, withToken(number)),
   status: (number: string) => get<PaymentState>(`/orders/${number}/status`, withToken(number)),
   confirmation: (number: string) => get<OrderDetail>(`/orders/${number}/confirmation`, withToken(number)),
+  quoteTickets: (body: { lines: LineRequest[]; country: string; promoCode?: string }) => post<Quote>('/checkout/tickets/quote', body),
+  createTicketOrder: (body: CreateTicketOrder) => post<CreatedOrder>('/orders/tickets', body),
+  tickets: (number: string) => get<Ticket[]>(`/orders/${number}/tickets`, withToken(number)),
+}
+
+export function useMyTickets(enabled: boolean) {
+  return useQuery({ queryKey: ['me', 'tickets'], queryFn: () => get<Ticket[]>('/me/tickets'), enabled })
 }
 
 export function useMyOrders(enabled: boolean) {

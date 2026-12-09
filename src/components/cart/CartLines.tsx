@@ -2,12 +2,13 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Price } from '@/components/shop/Price'
-import { lineMax, useCartDrawer, useCartStore, type LocalCartLine } from '@/stores/cartStore'
+import { lineGroup, lineMax, useCartDrawer, useCartStore, type CartGroup, type LocalCartLine } from '@/stores/cartStore'
 import { STUDIO_BACKDROP } from '@/studio/constants'
 
 /** Lignes du panier : visuel, détails, quantité (− / +), suppression, total de ligne. */
-export function CartLines({ compact = false }: { compact?: boolean }) {
-  const lines = useCartStore((s) => s.lines)
+export function CartLines({ compact = false, group }: { compact?: boolean; group?: CartGroup }) {
+  const all = useCartStore((s) => s.lines)
+  const lines = group ? all.filter((l) => lineGroup(l) === group) : all
   const reduce = useReducedMotion()
   return (
     <ul className="divide-y divide-ink-line border-y border-ink-line">

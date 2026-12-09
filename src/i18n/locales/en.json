@@ -205,7 +205,15 @@
     "empty": "Your cart is empty.",
     "emptyHint": "Explore the collection or build your own piece in the Custom Studio.",
     "ticket": "Ticket",
-    "paymentNote": "Orange Money, Moov Money, card or cash on delivery (Ouagadougou)."
+    "paymentNote": "Orange Money, Moov Money, card or cash on delivery (Ouagadougou).",
+    "tickets_one": "{{count}} ticket",
+    "tickets_other": "{{count}} tickets",
+    "ticketsNote": "Personal tickets e-mailed with their QR code. Included items are collected on site.",
+    "checkoutTickets": "Buy the tickets",
+    "ticketsPaymentNote": "Orange Money, Moov Money or card.",
+    "ticketsTitle": "Tickets",
+    "itemsTitle": "Items",
+    "separateNote": "Items and tickets are ordered separately: items are delivered, tickets are e-mailed."
   },
   "events": {
     "eyebrow": "The community, for real",
@@ -305,7 +313,8 @@
       "EXPIRED": "This code has expired.",
       "EXHAUSTED": "This code has reached its limit.",
       "MIN_ORDER": "Minimum amount not reached for this code."
-    }
+    },
+    "onlyTickets": "Your cart only holds tickets: they are ordered in the ticket office."
   },
   "order": {
     "number": "Order {{number}}",
@@ -340,5 +349,24 @@
     "approve": "Approve payment",
     "decline": "Decline",
     "back": "Back to the shop"
+  },
+  "ticketCheckout": {
+    "title": "Tickets",
+    "holder": "Ticket holder",
+    "holderHint": "Tickets are personal, in the buyer's name: an ID may be requested at the entrance.",
+    "emailHint": "Your tickets and QR codes will be sent here.",
+    "note": "Seats held for 15 minutes during payment. Tickets are issued once payment is confirmed.",
+    "empty": "No tickets in your cart."
+  },
+  "tickets": {
+    "readyTitle": "Your tickets are ready.",
+    "readyBody": "They were also e-mailed to {{email}}. Show the QR code at the entrance — each ticket is valid once.",
+    "holder": "Holder",
+    "code": "Ticket ID",
+    "included": "Included item — collect on site",
+    "used": "Used on {{date}}",
+    "cancelled": "Ticket cancelled",
+    "qrAlt": "QR code of ticket {{code}}",
+    "mine": "My tickets"
   }
 }

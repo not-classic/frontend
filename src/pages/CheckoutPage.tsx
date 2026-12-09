@@ -8,7 +8,7 @@ import { checkoutApi, orderTokens, toLineRequests, type PaymentMethod, type Quot
 import { toProblem } from '@/lib/api/client'
 import type { ProblemDetail } from '@/lib/api/types'
 import { useAuthStore } from '@/stores/authStore'
-import { useCartStore } from '@/stores/cartStore'
+import { lineGroup, useCartStore } from '@/stores/cartStore'
 
 /** Pays proposés : Burkina Faso et UEMOA d'abord (F CFA), puis l'international (euros). */
 const COUNTRIES = ['BF', 'CI', 'ML', 'SN', 'NE', 'TG', 'BJ', 'GN', 'GH', 'FR', 'BE', 'CH', 'DE', 'IT', 'ES', 'GB', 'CA', 'US', 'MA']
@@ -33,8 +33,10 @@ export default function CheckoutPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const lang = i18n.resolvedLanguage ?? 'fr'
-  const cart = useCartStore((s) => s.lines)
-  const clearCart = useCartStore((s) => s.clear)
+  const allLines = useCartStore((s) => s.lines)
+  const cart = useMemo(() => allLines.filter((l) => lineGroup(l) === 'items'), [allLines])
+  const hasTickets = allLines.some((l) => lineGroup(l) === 'tickets')
+  const clearCart = useCartStore((s) => s.clearGroup)
   const user = useAuthStore((s) => s.user)
 
   const [form, setForm] = useState({
@@ -94,7 +96,7 @@ export default function CheckoutPage() {
       return { order, payment }
     },
     onSuccess: ({ order, payment }) => {
-      clearCart()
+      clearCart('items')
       if (payment.paymentUrl) {
         const url = new URL(payment.paymentUrl, window.location.origin)
         // Prestataire simulé : page du site ; vrai prestataire : page hébergée externe
@@ -113,9 +115,9 @@ export default function CheckoutPage() {
   if (cart.length === 0 && !place.isSuccess) {
     return (
       <div className="mx-auto max-w-screen-2xl px-5 pb-32 pt-32 text-center md:px-10 md:pt-44">
-        <p className="text-mute">{t('cart.empty')}</p>
-        <Link to="/shop" className="btn-signal mt-8">
-          {t('home.explore')}
+        <p className="text-mute">{t(hasTickets ? 'checkout.onlyTickets' : 'cart.empty')}</p>
+        <Link to={hasTickets ? '/checkout/billets' : '/shop'} className="btn-signal mt-8">
+          {t(hasTickets ? 'cart.checkoutTickets' : 'home.explore')}
         </Link>
       </div>
     )
@@ -252,7 +254,7 @@ export default function CheckoutPage() {
   )
 }
 
-function Step({ index, title, children }: { index: string; title: string; children: ReactNode }) {
+export function Step({ index, title, children }: { index: string; title: string; children: ReactNode }) {
   return (
     <section>
       <h2 className="mb-6 flex items-baseline gap-4 border-b border-ink-line pb-4">
@@ -264,7 +266,7 @@ function Step({ index, title, children }: { index: string; title: string; childr
   )
 }
 
-function Input({
+export function Input({
   label,
   hint,
   onChange,
@@ -284,7 +286,7 @@ function Input({
 }
 
 /** Choix exclusif accessible (bouton radio natif masqué, carte entière cliquable). */
-function Choice({ checked, onSelect, name, children }: { checked: boolean; onSelect: () => void; name: string; children: ReactNode }) {
+export function Choice({ checked, onSelect, name, children }: { checked: boolean; onSelect: () => void; name: string; children: ReactNode }) {
   return (
     <label
       className={`flex cursor-pointer items-center gap-4 border p-4 transition-colors ${
@@ -299,7 +301,7 @@ function Choice({ checked, onSelect, name, children }: { checked: boolean; onSel
 }
 
 /** Pastilles de marque des moyens de paiement (couleurs des opérateurs, sans reproduire leurs logos). */
-function PaymentLogo({ method }: { method: PaymentMethod }) {
+export function PaymentLogo({ method }: { method: PaymentMethod }) {
   const styles: Record<PaymentMethod, { bg: string; fg: string; text: string }> = {
     ORANGE_MONEY: { bg: '#ff7900', fg: '#000', text: 'OM' },
     MOOV_MONEY: { bg: '#0067b1', fg: '#fff', text: 'MOOV' },
@@ -314,14 +316,16 @@ function PaymentLogo({ method }: { method: PaymentMethod }) {
   )
 }
 
-function Summary({
+export function Summary({
   quote,
   loading,
   promoInput,
   onPromoInput,
   onApplyPromo,
   onRemovePromo,
+  withShipping = true,
 }: {
+  withShipping?: boolean
   quote?: Quote
   loading: boolean
   promoInput: string
@@ -391,9 +395,11 @@ function Summary({
         <Row label={t('cart.subtotal')}>
           <Price money={quote.subtotal} />
         </Row>
-        <Row label={t('checkout.shipping')}>
-          {quote.shippingOptions.length === 0 ? '—' : quote.shippingFee.amount === 0 ? t('checkout.free') : <Price money={quote.shippingFee} />}
-        </Row>
+        {withShipping && (
+          <Row label={t('checkout.shipping')}>
+            {quote.shippingOptions.length === 0 ? '—' : quote.shippingFee.amount === 0 ? t('checkout.free') : <Price money={quote.shippingFee} />}
+          </Row>
+        )}
         {quote.discount.amount > 0 && (
           <Row label={t('checkout.discount')}>
             − <Price money={quote.discount} />

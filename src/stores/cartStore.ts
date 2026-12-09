@@ -32,6 +32,15 @@ interface CartState {
   setQuantity: (key: string, quantity: number) => void
   remove: (key: string) => void
   clear: () => void
+  /** Après une commande : retire seulement les lignes commandées (articles OU billets). */
+  clearGroup: (group: CartGroup) => void
+}
+
+/** Deux parcours distincts : articles (livrés) et billets (dématérialisés). */
+export type CartGroup = 'items' | 'tickets'
+
+export function lineGroup(line: Pick<LocalCartLine, 'ticketTierId'>): CartGroup {
+  return line.ticketTierId ? 'tickets' : 'items'
 }
 
 export const MAX_PER_LINE = 10
@@ -66,6 +75,7 @@ export const useCartStore = create<CartState>()(
         })),
       remove: (key) => set((state) => ({ lines: state.lines.filter((l) => l.key !== key) })),
       clear: () => set({ lines: [] }),
+      clearGroup: (group) => set((state) => ({ lines: state.lines.filter((l) => lineGroup(l) !== group) })),
     }),
     {
       name: 'nc.cart',
