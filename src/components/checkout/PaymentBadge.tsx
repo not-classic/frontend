@@ -1,17 +1,25 @@
-import { useState } from 'react'
 import type { PaymentMethod } from '@/lib/api/checkout'
 
 /**
- * Identité visuelle des moyens de paiement. Les logos officiels (Orange Money, Moov Money, Wave, cartes, FedaPay)
- * sont des marques déposées : ils ne sont pas inclus. Une fois l'accord obtenu, déposer le fichier fourni par la
- * marque dans FRONTEND/public/payment/<nom>.svg (voir LOGO_FILES) : il remplace automatiquement le badge dessiné.
+ * Identité visuelle des moyens de paiement. Les logos officiels (Orange Money, Moov Money, Wave, cartes) sont des
+ * marques déposées : ils ne sont pas inclus. Une fois l'accord obtenu, déposer le fichier de la marque dans
+ * FRONTEND/src/assets/payment/ (orange-money, moov-money, wave, card ou cash, en .svg, .png ou .webp) : il est
+ * détecté au build et remplace le badge dessiné, sans aucune requête réseau pour un logo absent.
  */
-const LOGO_FILES: Record<PaymentMethod, string> = {
-  ORANGE_MONEY: '/payment/orange-money.svg',
-  MOOV_MONEY: '/payment/moov-money.svg',
-  WAVE: '/payment/wave.svg',
-  CARD: '/payment/card.svg',
-  CASH_ON_DELIVERY: '/payment/cash.svg',
+const FILES = import.meta.glob<string>('/src/assets/payment/*.{svg,png,webp}', { eager: true, query: '?url', import: 'default' })
+
+const FILE_NAMES: Record<PaymentMethod, string> = {
+  ORANGE_MONEY: 'orange-money',
+  MOOV_MONEY: 'moov-money',
+  WAVE: 'wave',
+  CARD: 'card',
+  CASH_ON_DELIVERY: 'cash',
+}
+
+function officialLogo(method: PaymentMethod): string | undefined {
+  const name = FILE_NAMES[method]
+  const key = Object.keys(FILES).find((path) => path.split('/').pop()?.replace(/\.(svg|png|webp)$/, '') === name)
+  return key ? FILES[key] : undefined
 }
 
 /** Badges dessinés aux couleurs de chaque moyen (sans reproduire les logos des marques). */
@@ -59,19 +67,12 @@ function Glyph({ method, color }: { method: PaymentMethod; color: string }) {
 }
 
 export function PaymentBadge({ method }: { method: PaymentMethod }) {
-  const [official, setOfficial] = useState(true)
+  const logo = officialLogo(method)
   const b = BADGES[method]
-  if (official) {
+  if (logo) {
     return (
       <span className="flex h-10 w-[4.75rem] shrink-0 items-center justify-center overflow-hidden rounded-md bg-white p-1">
-        <img
-          src={LOGO_FILES[method]}
-          alt=""
-          className="max-h-full max-w-full object-contain"
-          // Pas de fichier officiel déposé (ou index.html renvoyé à la place) : badge dessiné
-          onError={() => setOfficial(false)}
-          onLoad={(e) => e.currentTarget.naturalWidth === 0 && setOfficial(false)}
-        />
+        <img src={logo} alt="" className="max-h-full max-w-full object-contain" />
       </span>
     )
   }
