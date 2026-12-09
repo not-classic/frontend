@@ -5,7 +5,7 @@ import type { StartedPayment } from '@/lib/api/checkout'
  * Widget de paiement FedaPay (Checkout.js) : le paiement s'ouvre par-dessus le site au lieu d'une redirection.
  * Clé PUBLIQUE uniquement (VITE_FEDAPAY_PUBLIC_KEY, faite pour le navigateur) ; la transaction et son montant sont
  * créés par le serveur, qui revérifie toujours le statut et le montant auprès de FedaPay avant de valider.
- * Sans clé publique, ou si le script ne se charge pas : redirection vers la page de paiement hébergée.
+ * Sans clé publique, si le script ne se charge pas ou si le serveur du widget est injoignable : redirection vers la\n * page de paiement hébergée (qui reste toujours disponible).
  */
 const SCRIPT_URL = 'https://cdn.fedapay.com/checkout.js?v=1.1.7'
 
@@ -29,6 +29,24 @@ const PUBLIC_KEY = (import.meta.env.VITE_FEDAPAY_PUBLIC_KEY as string | undefine
 const ENVIRONMENT = (import.meta.env.VITE_FEDAPAY_ENVIRONMENT as string | undefined)?.trim() || 'sandbox'
 
 export const fedaPayWidgetEnabled = PUBLIC_KEY.length > 0
+
+/** Serveur qui affiche le contenu du widget (iframe) : s'il ne répond pas, le widget resterait bloqué au chargement. */
+const WIDGET_HOST = ENVIRONMENT === 'live' ? 'https://checkout.fedapay.com/' : 'https://sandbox-checkout.fedapay.com/'
+const WIDGET_HOST_TIMEOUT_MS = 6000
+
+/** Vrai si le serveur du widget répond (requête opaque : seule la joignabilité compte). */
+async function widgetHostReachable(): Promise<boolean> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), WIDGET_HOST_TIMEOUT_MS)
+  try {
+    await fetch(WIDGET_HOST, { mode: 'no-cors', cache: 'no-store', signal: controller.signal })
+    return true
+  } catch {
+    return false
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
 
 let loading: Promise<FedaPayGlobal> | null = null
 
@@ -72,7 +90,7 @@ function openWidget(transactionId: number, locale: string): Promise<void> {
 export async function continuePayment(payment: StartedPayment, orderNumber: string, navigate: NavigateFunction, locale: string) {
   const orderPage = `/commande/${orderNumber}`
   const transactionId = Number(payment.providerReference)
-  if (payment.provider === 'fedapay' && fedaPayWidgetEnabled && Number.isFinite(transactionId)) {
+  if (payment.provider === 'fedapay' && fedaPayWidgetEnabled && Number.isFinite(transactionId) && (await widgetHostReachable())) {
     try {
       await openWidget(transactionId, locale)
       navigate(orderPage)
