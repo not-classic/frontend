@@ -19,7 +19,8 @@
     "mobile": "Mobile navigation",
     "footer": "Footer",
     "signIn": "Sign in",
-    "myAccount": "My account"
+    "myAccount": "My account",
+    "events": "OUR EVENTS"
   },
   "home": {
     "explore": "EXPLORE THE COLLECTION",
@@ -183,7 +184,9 @@
     "logout": "Sign out",
     "myCreations": "My creations",
     "noCreations": "No saved creation yet.",
-    "open": "OPEN"
+    "open": "OPEN",
+    "continueWithGoogle": "Continue with Google",
+    "providerNotConfigured": "{{provider}} sign-in is coming very soon."
   },
   "cart": {
     "title": "Cart",
@@ -201,6 +204,36 @@
     "checkoutSoon": "Payment (Mobile Money, card, cash on delivery) opens very soon.",
     "viewCart": "View cart",
     "empty": "Your cart is empty.",
-    "emptyHint": "Explore the collection or build your own piece in the Custom Studio."
+    "emptyHint": "Explore the collection or build your own piece in the Custom Studio.",
+    "ticket": "Ticket"
+  },
+  "events": {
+    "eyebrow": "The community, for real",
+    "intro": "Nights, pop-ups, launches. Where those who aren't built to be classic meet — some tickets include a NOT CLASSIC piece.",
+    "none": "No event announced yet. Join the mindset to hear first.",
+    "upcoming": "Upcoming",
+    "past": "Past events",
+    "next": "Next event",
+    "getTickets": "Get my tickets",
+    "from": "From",
+    "soldOut": "Sold out",
+    "cancelled": "Cancelled",
+    "salesSoon": "Tickets on sale soon",
+    "hoursLeft_one": "{{count}} hour",
+    "hoursLeft_other": "{{count}} hours",
+    "notFound": "This event does not exist or is no longer online.",
+    "pastEvent": "Past event",
+    "when": "When",
+    "where": "Where",
+    "tickets": "Tickets",
+    "noTickets": "Ticketing is not open yet.",
+    "ticketNote": "Named ticket sent by e-mail after payment. The included item is collected on site, in your size.",
+    "included": "Included item — choose your size",
+    "salesFrom": "On sale from {{date}}",
+    "salesClosed": "Sales closed",
+    "remaining_one": "Only {{count}} ticket left",
+    "remaining_other": "Only {{count}} tickets left",
+    "chooseSize": "Choose your size",
+    "addTickets": "Add to cart"
   }
 }

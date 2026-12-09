@@ -38,6 +38,7 @@ interface Dashboard {
   stockAlerts: { product: string; sku: string; color: string; size: string; available: number; threshold: number }[]
   catalog: { activeProducts: number; draftProducts: number; variants: number; stockUnits: number; stockValue: number; designs: number; mediaFiles: number; mediaBytes: number }
   recentCreations: { id: string; garment: string; previewUrl?: string; price: number; createdAt: string }[]
+  events?: { upcoming: number; ticketsSold: number; ticketRevenue: number; nextTitle?: string; nextStartsAt?: string; nextSold: number; nextCapacity: number }
 }
 
 const PERIODS = [
@@ -165,6 +166,8 @@ export default function DashboardPage() {
             </Panel>
           </div>
 
+          {d.events && <EventsPanel events={d.events} />}
+
           <div className="grid gap-8 xl:grid-cols-[1fr_2fr]">
             <Panel title="Catalogue">
               <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
@@ -286,4 +289,40 @@ function Empty({ text }: { text: string }) {
 
 function fullDate(iso: string) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
+/** OUR EVENTS : billetterie cumulée et remplissage du prochain événement (barre + libellé, jamais la couleur seule). */
+function EventsPanel({ events }: { events: NonNullable<Dashboard['events']> }) {
+  const pct = events.nextCapacity > 0 ? Math.min(100, Math.round((events.nextSold / events.nextCapacity) * 100)) : 0
+  return (
+    <Panel
+      title="OUR EVENTS"
+      subtitle="Billetterie, tous événements confondus"
+      action={<Link to="/admin/events" className="text-xs uppercase tracking-wider text-mute hover:text-paper">Événements →</Link>}
+    >
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+        <dl className="grid grid-cols-3 gap-x-6 gap-y-5 lg:grid-cols-1 xl:grid-cols-3">
+          <Stat label="À venir" value={int(events.upcoming)} />
+          <Stat label="Billets vendus" value={int(events.ticketsSold)} />
+          <Stat label="Recette billets" value={xof(events.ticketRevenue)} />
+        </dl>
+        {events.nextTitle ? (
+          <div>
+            <p className="text-[0.65rem] font-bold uppercase tracking-wider text-mute">Prochain événement</p>
+            <p className="mt-2 font-display text-3xl uppercase">{events.nextTitle}</p>
+            {events.nextStartsAt && <p className="text-sm text-mute">{new Date(events.nextStartsAt).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })}</p>}
+            <div className="mt-5 h-2 w-full bg-ink-line" role="meter" aria-label="Remplissage" aria-valuemin={0} aria-valuemax={events.nextCapacity} aria-valuenow={events.nextSold}>
+              <div className="h-full rounded-r-[4px] bg-[#338ced]" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="mt-2 text-sm">
+              <span className="tabular-nums">{int(events.nextSold)}</span>
+              <span className="text-mute"> / {int(events.nextCapacity)} billets · {pct} % de remplissage</span>
+            </p>
+          </div>
+        ) : (
+          <Empty text="Aucun événement publié à venir." />
+        )}
+      </div>
+    </Panel>
+  )
 }

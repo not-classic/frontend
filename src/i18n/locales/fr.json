@@ -19,7 +19,8 @@
     "mobile": "Navigation mobile",
     "footer": "Pied de page",
     "signIn": "Connexion",
-    "myAccount": "Mon compte"
+    "myAccount": "Mon compte",
+    "events": "OUR EVENTS"
   },
   "home": {
     "explore": "EXPLORE THE COLLECTION",
@@ -183,7 +184,9 @@
     "logout": "Se déconnecter",
     "myCreations": "Mes créations",
     "noCreations": "Aucune création sauvegardée pour l'instant.",
-    "open": "OUVRIR"
+    "open": "OUVRIR",
+    "continueWithGoogle": "Continuer avec Google",
+    "providerNotConfigured": "La connexion {{provider}} sera disponible très bientôt."
   },
   "cart": {
     "title": "Panier",
@@ -201,6 +204,36 @@
     "checkoutSoon": "Le paiement (Mobile Money, carte, à la livraison) ouvre très bientôt.",
     "viewCart": "Voir le panier",
     "empty": "Ton panier est vide.",
-    "emptyHint": "Explore la collection ou compose ta propre pièce dans le Custom Studio."
+    "emptyHint": "Explore la collection ou compose ta propre pièce dans le Custom Studio.",
+    "ticket": "Billet"
+  },
+  "events": {
+    "eyebrow": "La communauté, en vrai",
+    "intro": "Soirées, pop-ups, lancements. Les rendez-vous de celles et ceux qui ne sont pas faits pour être classiques — certains billets incluent une pièce NOT CLASSIC.",
+    "none": "Aucun événement annoncé pour l'instant. Rejoins le mindset pour être prévenu en premier.",
+    "upcoming": "À venir",
+    "past": "Ils ont eu lieu",
+    "next": "Prochain événement",
+    "getTickets": "Prendre mes billets",
+    "from": "Dès",
+    "soldOut": "Complet",
+    "cancelled": "Annulé",
+    "salesSoon": "Billetterie bientôt ouverte",
+    "hoursLeft_one": "{{count}} heure",
+    "hoursLeft_other": "{{count}} heures",
+    "notFound": "Cet événement n'existe pas ou n'est plus en ligne.",
+    "pastEvent": "Événement passé",
+    "when": "Quand",
+    "where": "Où",
+    "tickets": "Billets",
+    "noTickets": "La billetterie n'est pas encore ouverte.",
+    "ticketNote": "Billet nominatif envoyé par e-mail après paiement. L'article inclus est à récupérer sur place, à ta taille.",
+    "included": "Article inclus — choisis ta taille",
+    "salesFrom": "Ouverture des ventes le {{date}}",
+    "salesClosed": "Ventes fermées",
+    "remaining_one": "Plus que {{count}} billet",
+    "remaining_other": "Plus que {{count}} billets",
+    "chooseSize": "Choisis ta taille",
+    "addTickets": "Ajouter au panier"
   }
 }

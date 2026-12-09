@@ -232,6 +232,49 @@ def make_designs():
         print(f'{name}: {img.width}x{img.height}')
 
 
-if __name__ == '__main__':
+if __name__ == "__main__" and not os.environ.get("PREVIEWS_ONLY"):
     make_mockups()
     make_designs()
+
+
+# ---------- Aperçus de créations (données de démo du tableau de bord) ----------
+PREVIEW_ZONES = {  # mêmes zones que db/demo/V4_1__seed_studio_demo.sql
+    ('tshirt', 'CHEST_CENTER'): (0.37, 0.29, 0.26, 0.24), ('hoodie', 'CHEST_CENTER'): (0.37, 0.36, 0.26, 0.20),
+    ('polo', 'CHEST_LEFT'): (0.565, 0.30, 0.10, 0.08),
+}
+PREVIEWS = [  # (fichier, vêtement, mannequin, couleur, design, zone)
+    ('p1', 'tshirt', 'm', (17, 17, 17), 'slogan-white', 'CHEST_CENTER'),
+    ('p2', 'hoodie', 'f', (245, 245, 242), 'logo-black', 'CHEST_CENTER'),
+    ('p3', 'polo', 'm', (91, 91, 60), 'mindset', 'CHEST_LEFT'),
+    ('p4', 'tshirt', 'f', (119, 119, 119), 'symbol-red', 'CHEST_CENTER'),
+    ('p5', 'hoodie', 'm', (17, 17, 17), 'not-for-everyone', 'CHEST_CENTER'),
+    ('p6', 'polo', 'f', (245, 245, 242), 'symbol-red', 'CHEST_LEFT'),
+]
+
+
+def make_previews():
+    out = os.path.join(OUT, 'previews')
+    os.makedirs(out, exist_ok=True)
+    m = os.path.join(OUT, 'mockups')
+    for name, kind, body, color, design, zone in PREVIEWS:
+        img = Image.new('RGBA', (W, H), (214, 213, 209, 255))
+        img.alpha_composite(Image.open(os.path.join(m, f'{kind}-{body}-base.png')))
+        mask = Image.open(os.path.join(m, f'{kind}-{body}-front-mask.png')).split()[3]
+        fabric = Image.new('RGBA', (W, H), color + (255,))
+        x, y, w, h = PREVIEW_ZONES[(kind, zone)]
+        d = Image.open(os.path.join(OUT, 'designs', f'{design}.png')).convert('RGBA')
+        scale = min(w * W / d.width, h * H / d.height) * 0.85
+        d = d.resize((max(1, round(d.width * scale)), max(1, round(d.height * scale))), Image.LANCZOS)
+        fabric.alpha_composite(d, (round((x + w / 2) * W - d.width / 2), round((y + h / 2) * H - d.height / 2)))
+        fabric.putalpha(ImageChops.multiply(fabric.split()[3], mask))
+        img.alpha_composite(fabric)
+        shadow = Image.open(os.path.join(m, f'{kind}-{body}-front-shadow.png'))
+        rgb = img.convert('RGB')
+        rgb = Image.composite(ImageChops.multiply(rgb, shadow.convert('RGB')), rgb, shadow.split()[3])
+        rgb.resize((600, 720), Image.LANCZOS).save(os.path.join(out, f'{name}.png'), optimize=True)
+        print('preview', name)
+
+
+# Aperçus à la fin : ils réutilisent mockups et designs générés ci-dessus
+if __name__ == '__main__':
+    make_previews()

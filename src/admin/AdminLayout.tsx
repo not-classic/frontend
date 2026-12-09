@@ -11,6 +11,7 @@ const NAV = [
   { to: '/admin/categories', label: 'Catégories' },
   { to: '/admin/studio/garments', label: 'Studio — vêtements' },
   { to: '/admin/studio/designs', label: 'Studio — designs' },
+  { to: '/admin/events', label: 'Événements' },
   { to: '/admin/settings', label: 'Paramètres' },
 ]
 

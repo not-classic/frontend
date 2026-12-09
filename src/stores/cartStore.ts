@@ -3,14 +3,20 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Money } from '@/lib/api/types'
 
 /**
- * Ligne de panier local : un produit standard (variantId) OU une création du Custom Studio (customizationId),
- * comme la contrainte XOR de cart_item (RG-01).
+ * Ligne de panier local : un produit standard (variantId), une création du Custom Studio (customizationId)
+ * OU un billet OUR EVENTS (ticketTierId, avec la variante de l'article inclus), comme la contrainte de cart_item.
  */
 export interface LocalCartLine {
-  /** Clé de fusion : « v:<variantId> » ou « c:<customizationId> ». */
+  /** Clé de fusion : « v:<variantId> », « c:<customizationId> » ou « t:<tierId>:<variantId> ». */
   key: string
   variantId?: number
   customizationId?: string
+  ticketTierId?: number
+  eventSlug?: string
+  /** Article NOT CLASSIC inclus dans le billet (ex. « Essential Tee — Noir »). */
+  includedItem?: string
+  /** Plafond de la ligne (billets : maximum par commande). */
+  maxQuantity?: number
   productSlug?: string
   name: string
   colorName: string
@@ -30,6 +36,10 @@ interface CartState {
 
 export const MAX_PER_LINE = 10
 
+export function lineMax(line: Pick<LocalCartLine, 'maxQuantity'>): number {
+  return Math.min(MAX_PER_LINE, line.maxQuantity ?? MAX_PER_LINE)
+}
+
 /**
  * Panier local (Sprint 1-2) : mémorise les ajouts depuis la fiche produit et le Custom Studio.
  * Au Sprint 3, il sera synchronisé avec l'API /cart (jeton panier) qui recalcule prix et stock.
@@ -44,15 +54,15 @@ export const useCartStore = create<CartState>()(
           if (existing) {
             return {
               lines: state.lines.map((l) =>
-                l.key === line.key ? { ...l, quantity: Math.min(MAX_PER_LINE, l.quantity + quantity) } : l,
+                l.key === line.key ? { ...l, quantity: Math.min(lineMax(l), l.quantity + quantity) } : l,
               ),
             }
           }
-          return { lines: [...state.lines, { ...line, quantity: Math.min(MAX_PER_LINE, quantity) }] }
+          return { lines: [...state.lines, { ...line, quantity: Math.min(lineMax(line), quantity) }] }
         }),
       setQuantity: (key, quantity) =>
         set((state) => ({
-          lines: state.lines.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(MAX_PER_LINE, quantity)) } : l)),
+          lines: state.lines.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(lineMax(l), quantity)) } : l)),
         })),
       remove: (key) => set((state) => ({ lines: state.lines.filter((l) => l.key !== key) })),
       clear: () => set({ lines: [] }),

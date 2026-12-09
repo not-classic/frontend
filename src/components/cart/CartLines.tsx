@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Price } from '@/components/shop/Price'
-import { MAX_PER_LINE, useCartDrawer, useCartStore, type LocalCartLine } from '@/stores/cartStore'
+import { lineMax, useCartDrawer, useCartStore, type LocalCartLine } from '@/stores/cartStore'
 import { STUDIO_BACKDROP } from '@/studio/constants'
 
 /** Lignes du panier : visuel, détails, quantité (− / +), suppression, total de ligne. */
@@ -36,7 +36,8 @@ function CartLine({ line, compact }: { line: LocalCartLine; compact: boolean }) 
   const remove = useCartStore((s) => s.remove)
   const closeCart = useCartDrawer((s) => s.closeCart)
   const isCreation = Boolean(line.customizationId)
-  const href = line.productSlug ? `/shop/${line.productSlug}` : '/studio'
+  const isTicket = Boolean(line.ticketTierId)
+  const href = line.eventSlug ? `/events/${line.eventSlug}` : line.productSlug ? `/shop/${line.productSlug}` : '/studio'
   const total = { ...line.unitPrice, amount: line.unitPrice.amount * line.quantity }
 
   return (
@@ -53,12 +54,24 @@ function CartLine({ line, compact }: { line: LocalCartLine; compact: boolean }) 
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             {isCreation && <p className="label mb-1 text-[0.6rem] text-signal">{t('cart.creation')}</p>}
+            {isTicket && <p className="label mb-1 text-[0.6rem] text-signal">{t('cart.ticket')}</p>}
             <Link to={href} onClick={closeCart} className="block truncate text-sm font-semibold hover:text-signal">
               {line.name}
             </Link>
-            <p className="mt-1 text-xs text-mute">
-              {line.colorName} · {t('cart.size')} {line.sizeLabel}
-            </p>
+            {isTicket ? (
+              <p className="mt-1 text-xs text-mute">
+                {line.colorName}
+                {line.includedItem && (
+                  <span className="block">
+                    + {line.includedItem} · {t('cart.size')} {line.sizeLabel}
+                  </span>
+                )}
+              </p>
+            ) : (
+              <p className="mt-1 text-xs text-mute">
+                {line.colorName} · {t('cart.size')} {line.sizeLabel}
+              </p>
+            )}
           </div>
           <Price money={total} className="shrink-0 text-sm" />
         </div>
@@ -77,7 +90,7 @@ function CartLine({ line, compact }: { line: LocalCartLine; compact: boolean }) 
             <button
               type="button"
               aria-label={t('cart.increase')}
-              disabled={line.quantity >= MAX_PER_LINE}
+              disabled={line.quantity >= lineMax(line)}
               onClick={() => setQuantity(line.key, line.quantity + 1)}
               className="h-9 w-9 text-lg transition-colors hover:bg-ink-soft disabled:opacity-30"
             >

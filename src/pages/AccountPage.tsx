@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { SocialButtons } from '@/components/auth/SocialButtons'
 import { SplitText } from '@/components/motion/SplitText'
 import { Price } from '@/components/shop/Price'
-import { accountApi, useProviders } from '@/lib/api/account'
+import { accountApi } from '@/lib/api/account'
 import { restoreSession, toProblem } from '@/lib/api/client'
 import type { AuthResponse } from '@/lib/api/types'
 import { useAuthStore } from '@/stores/authStore'
@@ -34,8 +34,6 @@ function SignIn() {
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [form, setForm] = useState({ email: '', password: '', firstName: '' })
   const [error, setError] = useState<string | null>(null)
-  const providers = useProviders()
-  const hasSocial = Boolean(providers.data?.google || providers.data?.apple)
 
   const onSuccess = useCallback((auth: AuthResponse) => setSession(auth), [setSession])
   const onError = useCallback((message: string) => setError(message), [])
@@ -63,14 +61,11 @@ function SignIn() {
       </div>
       <div className="w-full max-w-md md:justify-self-end">
         <SocialButtons onSuccess={onSuccess} onError={onError} />
-        {/* Séparateur « ou » seulement s'il y a des boutons sociaux au-dessus */}
-        {(hasSocial || import.meta.env.DEV) && (
-          <div className="my-8 flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-mute">
-            <span className="h-px flex-1 bg-ink-line" />
-            {t('account.or')}
-            <span className="h-px flex-1 bg-ink-line" />
-          </div>
-        )}
+        <div className="my-8 flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-mute">
+          <span className="h-px flex-1 bg-ink-line" />
+          {t('account.or')}
+          <span className="h-px flex-1 bg-ink-line" />
+        </div>
         <div role="tablist" className="mb-6 flex border-b border-ink-line">
           {(['login', 'register'] as const).map((m) => (
             <button
