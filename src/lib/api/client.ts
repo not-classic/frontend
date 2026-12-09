@@ -73,6 +73,10 @@ api.interceptors.response.use(
 
 /** Normalise toute erreur HTTP en ProblemDetail exploitable par l'UI. */
 export function toProblem(error: unknown): ProblemDetail {
+  // Déjà normalisée (l'intercepteur rejette les erreurs HTTP sous forme de ProblemDetail) : la garder telle quelle
+  if (error && typeof error === 'object' && !(error instanceof Error) && 'status' in error) {
+    return error as ProblemDetail
+  }
   if (error instanceof AxiosError) {
     const data = error.response?.data as Partial<ProblemDetail> | undefined
     if (data && typeof data === 'object' && 'status' in data) {
