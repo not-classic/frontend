@@ -17,7 +17,9 @@
     "skipToContent": "Skip to content",
     "main": "Main navigation",
     "mobile": "Mobile navigation",
-    "footer": "Footer"
+    "footer": "Footer",
+    "signIn": "Sign in",
+    "myAccount": "My account"
   },
   "home": {
     "explore": "EXPLORE THE COLLECTION",
@@ -26,7 +28,13 @@
     "exclusivesIntro": "Few pieces. No restock.",
     "philosophy": "The philosophy",
     "discover": "Discover",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "scroll": "Scroll",
+    "edition": "Collection 2026 — Ouagadougou",
+    "studioTitle": "Custom Studio",
+    "studioBody": "Pick the piece, the colour, the design, the placement. Spin it around. No one else will wear the same.",
+    "studioCta": "Create my piece",
+    "view": "VIEW"
   },
   "shop": {
     "title": "Shop",
@@ -124,7 +132,13 @@
     "loadingShared": "Loading the shared creation…",
     "sharedNotFound": "This creation does not exist or is no longer available.",
     "unavailable": "The Custom Studio is not available yet.",
-    "canvasLabel": "Preview of your creation ({{view}}). Use the controls alongside to edit it."
+    "canvasLabel": "Preview of your creation ({{view}}). Use the controls alongside to edit it.",
+    "view2d": "2D",
+    "view3d": "3D",
+    "view3dHint": "Drag to rotate. Scroll or pinch to zoom.",
+    "model3dPlaceholder": "Provisional 3D model — the final model is imported in the back-office.",
+    "loading3d": "Loading 3D…",
+    "unsupported3d": "3D is not available on this device."
   },
   "mindset": {
     "title": "Our Mindset",
@@ -149,5 +163,26 @@
     "title": "Page not found",
     "body": "This page does not exist. Or not yet.",
     "back": "Back to home"
+  },
+  "account": {
+    "eyebrow": "Customer area",
+    "title": "My account",
+    "intro": "An account is never required to order. It keeps your creations and orders in one place.",
+    "or": "or",
+    "signIn": "Sign in",
+    "register": "Create an account",
+    "createAccount": "Create my account",
+    "firstName": "First name",
+    "email": "E-mail",
+    "password": "Password",
+    "passwordHint": "At least 10 characters.",
+    "continueWithApple": "Continue with Apple",
+    "providerUnavailable": "{{provider}} sign-in is unavailable right now.",
+    "socialNotConfigured": "Google / Apple sign-in: set GOOGLE_CLIENT_ID and APPLE_CLIENT_ID (+ APPLE_REDIRECT_URI) on the API to show the buttons.",
+    "welcomeBack": "Welcome back",
+    "logout": "Sign out",
+    "myCreations": "My creations",
+    "noCreations": "No saved creation yet.",
+    "open": "OPEN"
   }
 }

@@ -17,7 +17,9 @@
     "skipToContent": "Aller au contenu",
     "main": "Navigation principale",
     "mobile": "Navigation mobile",
-    "footer": "Pied de page"
+    "footer": "Pied de page",
+    "signIn": "Connexion",
+    "myAccount": "Mon compte"
   },
   "home": {
     "explore": "EXPLORE THE COLLECTION",
@@ -26,7 +28,13 @@
     "exclusivesIntro": "Peu d'exemplaires. Pas de réédition.",
     "philosophy": "La philosophie",
     "discover": "Découvrir",
-    "seeAll": "Tout voir"
+    "seeAll": "Tout voir",
+    "scroll": "Défiler",
+    "edition": "Collection 2026 — Ouagadougou",
+    "studioTitle": "Custom Studio",
+    "studioBody": "Choisis la pièce, la couleur, le design, la zone. Fais-la tourner. Personne d'autre ne portera la même.",
+    "studioCta": "Créer ma pièce",
+    "view": "VOIR"
   },
   "shop": {
     "title": "Shop",
@@ -124,7 +132,13 @@
     "loadingShared": "Chargement de la création partagée…",
     "sharedNotFound": "Cette création n'existe pas ou n'est plus disponible.",
     "unavailable": "Le Custom Studio n'est pas encore disponible.",
-    "canvasLabel": "Aperçu de ta création ({{view}}). Utilise les commandes à côté pour la modifier."
+    "canvasLabel": "Aperçu de ta création ({{view}}). Utilise les commandes à côté pour la modifier.",
+    "view2d": "2D",
+    "view3d": "3D",
+    "view3dHint": "Fais glisser pour tourner. Molette ou pincement pour zoomer.",
+    "model3dPlaceholder": "Modèle 3D provisoire — le modèle définitif s'importe en back-office.",
+    "loading3d": "Chargement de la 3D…",
+    "unsupported3d": "La 3D n'est pas disponible sur cet appareil."
   },
   "mindset": {
     "title": "Our Mindset",
@@ -149,5 +163,26 @@
     "title": "Page introuvable",
     "body": "Cette page n'existe pas. Ou pas encore.",
     "back": "Retour à l'accueil"
+  },
+  "account": {
+    "eyebrow": "Espace client",
+    "title": "Mon compte",
+    "intro": "Un compte n'est jamais obligatoire pour commander. Il garde tes créations et tes commandes au même endroit.",
+    "or": "ou",
+    "signIn": "Se connecter",
+    "register": "Créer un compte",
+    "createAccount": "Créer mon compte",
+    "firstName": "Prénom",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "10 caractères minimum.",
+    "continueWithApple": "Continuer avec Apple",
+    "providerUnavailable": "Connexion {{provider}} indisponible pour le moment.",
+    "socialNotConfigured": "Connexion Google / Apple : renseigner GOOGLE_CLIENT_ID et APPLE_CLIENT_ID (+ APPLE_REDIRECT_URI) côté API pour afficher les boutons.",
+    "welcomeBack": "Bon retour",
+    "logout": "Se déconnecter",
+    "myCreations": "Mes créations",
+    "noCreations": "Aucune création sauvegardée pour l'instant.",
+    "open": "OUVRIR"
   }
 }

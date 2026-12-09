@@ -17,6 +17,7 @@ export const router = createBrowserRouter([
       { path: 'studio', lazy: page(() => import('@/pages/StudioPage')) },
       { path: 'mindset', lazy: page(() => import('@/pages/MindsetPage')) },
       { path: 'contact', lazy: page(() => import('@/pages/ContactPage')) },
+      { path: 'compte', lazy: page(() => import('@/pages/AccountPage')) },
       { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
     ],
   },
@@ -26,7 +27,8 @@ export const router = createBrowserRouter([
     path: 'admin',
     lazy: page(() => import('@/admin/AdminLayout')),
     children: [
-      { index: true, element: <Navigate to="products" replace /> },
+      { index: true, element: <Navigate to="dashboard" replace /> },
+      { path: 'dashboard', lazy: page(() => import('@/admin/DashboardPage')) },
       { path: 'products', lazy: page(() => import('@/admin/ProductsPage')) },
       { path: 'products/:id', lazy: page(() => import('@/admin/ProductEditPage')) },
       { path: 'collections', lazy: async () => ({ Component: (await import('@/admin/CollectionsPage')).CollectionsListPage }) },
