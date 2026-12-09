@@ -283,14 +283,16 @@
       "MOOV_MONEY": "Moov Money",
       "CARD": "Card",
       "CASH_ON_DELIVERY": "Cash on delivery",
-      "WAVE": "Wave"
+      "WAVE": "Wave",
+      "MOBILE_MONEY_TRANSFER": "Mobile Money transfer"
     },
     "methodHints": {
       "ORANGE_MONEY": "Confirm on your phone.",
       "MOOV_MONEY": "Confirm on your phone.",
       "CARD": "Visa, Mastercard — provider's secure page.",
-      "CASH_ON_DELIVERY": "Cash or Mobile Money to the courier.",
-      "WAVE": "Confirm on your phone."
+      "CASH_ON_DELIVERY": "Cash to the courier or at pickup.",
+      "WAVE": "Confirm on your phone.",
+      "MOBILE_MONEY_TRANSFER": "Orange Money or Moov Money, proof via WhatsApp."
     },
     "issues": {
       "SOLD_OUT": "Sold out — remove it from your cart.",
@@ -316,7 +318,10 @@
       "EXHAUSTED": "This code has reached its limit.",
       "MIN_ORDER": "Minimum amount not reached for this code."
     },
-    "onlyTickets": "Your cart only holds tickets: they are ordered in the ticket office."
+    "onlyTickets": "Your cart only holds tickets: they are ordered in the ticket office.",
+    "comingSoon": "Online payment",
+    "soon": "Coming soon",
+    "noPaymentMethod": "For now, payment is made on delivery in Burkina Faso only. Online payment (international) is coming soon."
   },
   "order": {
     "number": "Order {{number}}",
@@ -343,7 +348,11 @@
       "LIVREE": "Delivered",
       "ANNULEE": "Cancelled",
       "REMBOURSEE": "Refunded"
-    }
+    },
+    "finalizeTitle": "Almost done.",
+    "finalizeBody": "Confirm your order: you will pay on delivery.",
+    "finalizeTicketsBody": "Confirm your reservation to hold your seats.",
+    "cancelledTicketsBody": "The reservation was not paid in time: the seats were released. You can reserve again."
   },
   "fakePayment": {
     "banner": "SIMULATED payment provider — development environment, no real money.",
@@ -357,8 +366,13 @@
     "holder": "Ticket holder",
     "holderHint": "Tickets are personal, in the buyer's name: an ID may be requested at the entrance.",
     "emailHint": "Your tickets and QR codes will be sent here.",
-    "note": "Seats held for 15 minutes during payment. Tickets are issued once payment is confirmed.",
-    "empty": "No tickets in your cart."
+    "note": "Unpaid after 48 h, the reservation is cancelled and the seats released.",
+    "empty": "No tickets in your cart.",
+    "reserve": "Reserve my tickets",
+    "howTitle": "How it works",
+    "how1": "You reserve: your seats are held and you get a reservation QR code.",
+    "how2": "Send the amount by Orange Money or Moov Money to +226 64 28 72 23, then the proof on WhatsApp to the same number.",
+    "how3": "Once validated, your tickets become valid for entry and are e-mailed to you."
   },
   "tickets": {
     "readyTitle": "Your tickets are ready.",
@@ -369,6 +383,19 @@
     "used": "Used on {{date}}",
     "cancelled": "Ticket cancelled",
     "qrAlt": "QR code of ticket {{code}}",
-    "mine": "My tickets"
+    "mine": "My tickets",
+    "reservedTitle": "Seats reserved.",
+    "reservedBody": "Your reservation is saved. Two steps to turn it into tickets valid at the entrance:",
+    "step1": "1. Pay",
+    "send": "Send",
+    "byMobileMoney": "by Orange Money or Moov Money to:",
+    "step2": "2. Send the proof",
+    "sendProof": "Screenshot or confirmation SMS, on WhatsApp to the same number, with your reference {{number}}.",
+    "whatsappProof": "Send the proof on WhatsApp",
+    "step3": "3. Validation",
+    "afterValidation": "Once we have checked your payment, your tickets become valid: this page updates and they are e-mailed to you.",
+    "deadline": "To be paid before {{date}}, otherwise the reservation is cancelled.",
+    "reservationBadge": "Reservation",
+    "reservedNote": "Reservation QR code: not valid at the entrance yet. It becomes valid as soon as your payment is validated."
   }
 }

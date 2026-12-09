@@ -27,8 +27,6 @@ export const router = createBrowserRouter([
       { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
     ],
   },
-  // Page de paiement du prestataire simulé (dev) : hors du layout du site, comme une page externe
-  { path: 'paiement/simulateur/:reference', lazy: page(() => import('@/pages/FakePaymentPage')) },
   // Back-office : bundle séparé, jamais chargé par les visiteurs de la boutique
   { path: 'admin/login', lazy: page(() => import('@/admin/AdminLoginPage')) },
   {

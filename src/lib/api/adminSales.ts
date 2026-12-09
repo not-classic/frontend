@@ -8,6 +8,7 @@ const data = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data)
 // ---------- Commandes ----------
 
 export interface AdminOrderSummary {
+  kind: 'MERCHANDISE' | 'TICKETS'
   id: number
   number: string
   status: OrderStatus
@@ -20,6 +21,7 @@ export interface AdminOrderSummary {
 }
 
 export interface AdminOrderDetail {
+  kind: 'MERCHANDISE' | 'TICKETS'
   id: number
   number: string
   status: OrderStatus
@@ -134,6 +136,7 @@ export const salesAdminApi = {
     payments: (id: number) => data(api.get<AdminPayment[]>(`/admin/orders/${id}/payments`)),
     changeStatus: (id: number, status: OrderStatus, note?: string) =>
       data(api.patch<AdminOrderDetail>(`/admin/orders/${id}/status`, { status, note })),
+    paymentReceived: (id: number) => data(api.post<AdminPayment>(`/admin/orders/${id}/payment-received`)),
     shipment: (id: number, body: { carrier?: string; trackingNumber?: string; trackingUrl?: string }) =>
       data(api.put<AdminOrderDetail>(`/admin/orders/${id}/shipment`, body)),
   },

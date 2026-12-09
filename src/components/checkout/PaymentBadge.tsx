@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { PaymentMethod } from '@/lib/api/checkout'
 
 /**
@@ -14,6 +15,7 @@ const FILE_NAMES: Record<PaymentMethod, string> = {
   WAVE: 'wave',
   CARD: 'card',
   CASH_ON_DELIVERY: 'cash',
+  MOBILE_MONEY_TRANSFER: 'mobile-money',
 }
 
 function officialLogo(method: PaymentMethod): string | undefined {
@@ -29,12 +31,14 @@ const BADGES: Record<PaymentMethod, { bg: string; ring: string; mark: string; ma
   WAVE: { bg: '#1dc3f1', ring: '#8fe3fa', mark: '#1dc3f1', markBg: '#0b1f3a', label: 'WAVE', sub: '' },
   CARD: { bg: '#f5f5f2', ring: '#d6d5d1', mark: '#f5f5f2', markBg: '#111111', label: 'CB', sub: '' },
   CASH_ON_DELIVERY: { bg: '#2a2a2a', ring: '#4a4a4a', mark: '#2a2a2a', markBg: '#f5f5f2', label: 'CFA', sub: '' },
+  MOBILE_MONEY_TRANSFER: { bg: '#E30613', ring: '#ff6b74', mark: '#E30613', markBg: '#ffffff', label: 'MOMO', sub: '' },
 }
 
 function Glyph({ method, color }: { method: PaymentMethod; color: string }) {
   switch (method) {
     case 'ORANGE_MONEY':
     case 'MOOV_MONEY':
+    case 'MOBILE_MONEY_TRANSFER':
       // téléphone + onde : paiement mobile
       return (
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -93,17 +97,23 @@ export function PaymentBadge({ method }: { method: PaymentMethod }) {
   )
 }
 
-/** Mention du prestataire sous les moyens Mobile Money (texte : le logo FedaPay demande l'accord de FedaPay). */
-export function SecuredBy() {
+/** Moyens de paiement en ligne à venir : affichés, désactivés, « Bientôt disponible ». */
+export function ComingSoonPayments() {
+  const { t } = useTranslation()
   return (
-    <p className="mt-4 flex items-center gap-2 text-xs text-mute">
-      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-        <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
-        <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
-      </svg>
-      <span>
-        Paiement Mobile Money sécurisé par <strong className="font-semibold text-paper">FedaPay</strong>
-      </span>
-    </p>
+    <div className="mt-6" aria-label={t('checkout.comingSoon')}>
+      <p className="label mb-3 text-mute">{t('checkout.comingSoon')}</p>
+      <div className="flex flex-wrap gap-3">
+        {(['ORANGE_MONEY', 'MOOV_MONEY'] as const).map((m) => (
+          <div key={m} aria-disabled className="flex items-center gap-3 border border-dashed border-ink-line px-3 py-2 opacity-60 grayscale-[35%]">
+            <PaymentBadge method={m} />
+            <span className="text-sm">
+              <span className="block font-semibold">{t(`checkout.methods.${m}`)}</span>
+              <span className="block text-xs text-mute">{t('checkout.soon')}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }

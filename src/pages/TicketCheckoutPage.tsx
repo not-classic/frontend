@@ -9,8 +9,7 @@ import { toProblem } from '@/lib/api/client'
 import type { ProblemDetail } from '@/lib/api/types'
 import { useAuthStore } from '@/stores/authStore'
 import { lineGroup, useCartStore } from '@/stores/cartStore'
-import { SecuredBy } from '@/components/checkout/PaymentBadge'
-import { continuePayment } from '@/lib/fedapay'
+import { ComingSoonPayments } from '@/components/checkout/PaymentBadge'
 import { Choice, Input, PaymentLogo, Step, Summary } from './CheckoutPage'
 
 const COUNTRIES = ['BF', 'CI', 'ML', 'SN', 'NE', 'TG', 'BJ', 'GN', 'GH', 'FR', 'BE', 'CH', 'DE', 'IT', 'ES', 'GB', 'CA', 'US', 'MA']
@@ -71,7 +70,8 @@ export default function TicketCheckoutPage() {
     },
     onSuccess: ({ order, payment }) => {
       clearGroup('tickets')
-      void continuePayment(payment, order.number, navigate, lang)
+      void payment
+      navigate(`/commande/${order.number}`)
     },
     onError: (e) => {
       setError(toProblem(e))
@@ -139,7 +139,15 @@ export default function TicketCheckoutPage() {
                 </Choice>
               ))}
             </div>
-            {q?.paymentMethods.some((m) => m === 'ORANGE_MONEY' || m === 'MOOV_MONEY' || m === 'WAVE') && <SecuredBy />}
+            <div className="mt-6 border border-ink-line p-5 text-sm leading-relaxed">
+              <p className="font-semibold">{t('ticketCheckout.howTitle')}</p>
+              <ol className="mt-3 list-decimal space-y-1 pl-5 text-mute">
+                <li>{t('ticketCheckout.how1')}</li>
+                <li>{t('ticketCheckout.how2')}</li>
+                <li>{t('ticketCheckout.how3')}</li>
+              </ol>
+            </div>
+            <ComingSoonPayments />
           </Step>
         </div>
 
@@ -168,10 +176,10 @@ export default function TicketCheckoutPage() {
           >
             {place.isPending ? t('checkout.placing') : q ? (
               <>
-                {t('checkout.pay')} <Price money={q.total} />
+                {t('ticketCheckout.reserve')} — <Price money={q.total} />
               </>
             ) : (
-              t('checkout.pay')
+              t('ticketCheckout.reserve')
             )}
           </button>
           <p className="mt-4 text-center text-xs text-mute">{t('ticketCheckout.note')}</p>

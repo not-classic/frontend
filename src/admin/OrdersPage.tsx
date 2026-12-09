@@ -9,7 +9,7 @@ import { Button, Field, ProblemBanner, Section, Select, TextInput } from './ui'
 const ORDER_STATUS: Record<OrderStatus, { label: string; className: string }> = {
   EN_ATTENTE_PAIEMENT: { label: 'En attente de paiement', className: 'border-amber-400/70 text-amber-300' },
   PAYEE: { label: 'Payée', className: 'border-emerald-500 text-emerald-400' },
-  CONFIRMEE: { label: 'Confirmée (à la livraison)', className: 'border-emerald-500 text-emerald-400' },
+  CONFIRMEE: { label: 'Confirmée — à encaisser', className: 'border-amber-400/70 text-amber-300' },
   EN_PRODUCTION: { label: 'En production', className: 'border-sky-400 text-sky-300' },
   PRETE: { label: 'Prête', className: 'border-sky-400 text-sky-300' },
   EXPEDIEE: { label: 'Expédiée', className: 'border-paper text-paper' },
@@ -18,14 +18,15 @@ const ORDER_STATUS: Record<OrderStatus, { label: string; className: string }> = 
   REMBOURSEE: { label: 'Remboursée', className: 'border-signal/60 text-signal' },
 }
 
-/** Libellé + couleur : jamais la couleur seule. */
-export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  const s = ORDER_STATUS[status]
+/** Libellé + couleur : jamais la couleur seule. Une commande de billets confirmée est une réservation à payer. */
+export function OrderStatusBadge({ status, kind }: { status: OrderStatus; kind?: string }) {
+  const s = kind === 'TICKETS' && status === 'CONFIRMEE' ? { label: 'Réservée — paiement à valider', className: ORDER_STATUS.CONFIRMEE.className } : ORDER_STATUS[status]
   return <span className={`whitespace-nowrap border px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider ${s.className}`}>{s.label}</span>
 }
 
 const PAYMENT_LABELS: Record<string, string> = {
   ORANGE_MONEY: 'Orange Money', MOOV_MONEY: 'Moov Money', WAVE: 'Wave', CARD: 'Carte', CASH_ON_DELIVERY: 'À la livraison',
+  MOBILE_MONEY_TRANSFER: 'Transfert Mobile Money',
   INITIE: 'Initié', EN_ATTENTE: 'En attente', CONFIRME: 'Confirmé', ECHOUE: 'Échoué', ANNULE: 'Annulé', EXPIRE: 'Expiré', REMBOURSE: 'Remboursé',
 }
 
@@ -102,7 +103,7 @@ export function OrdersListPage() {
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <OrderStatusBadge status={o.status} />
+                  <OrderStatusBadge status={o.status} kind={o.kind} />
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums">{o.itemCount}</td>
                 <td className="px-4 py-3 text-right tabular-nums">{formatAmount(o.total.amount, o.total.currency)}</td>
@@ -141,6 +142,14 @@ export function OrderDetailPage() {
     void qc.invalidateQueries({ queryKey: ['admin', 'order', id, 'payments'] })
     void qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
   }
+  const received = useMutation({
+    mutationFn: () => salesAdminApi.orders.paymentReceived(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin', 'order', id] })
+      void qc.invalidateQueries({ queryKey: ['admin', 'orders'] })
+      void qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] })
+    },
+  })
   const change = useMutation({
     mutationFn: (status: OrderStatus) => salesAdminApi.orders.changeStatus(id, status, note.trim() || undefined),
     onSuccess: (o) => {
@@ -162,7 +171,7 @@ export function OrderDetailPage() {
       </Link>
       <div className="flex flex-wrap items-center gap-4">
         <h1 className="text-4xl">{o.number}</h1>
-        <OrderStatusBadge status={o.status} />
+        <OrderStatusBadge status={o.status} kind={o.kind} />
       </div>
       <p className="text-sm text-mute">
         Créée le {dateTime(o.createdAt)}
@@ -199,6 +208,23 @@ export function OrderDetailPage() {
         </Section>
 
         <div className="space-y-6">
+          {payments.data?.some((p) => p.status === 'EN_ATTENTE') && (
+            <Section title="Encaissement">
+              <ProblemBanner problem={received.error} />
+              <p className="mb-4 text-sm text-mute">
+                {o.kind === 'TICKETS'
+                  ? 'Vérifie la preuve de transfert reçue par WhatsApp (montant et numéro de commande), puis valide : les billets deviennent valables et le client les reçoit par e-mail.'
+                  : 'Paiement à la livraison : valide quand le coursier a remis l’argent.'}
+              </p>
+              <Button
+                disabled={received.isPending}
+                onClick={() => window.confirm(`Confirmer la réception de ${formatAmount(o.total.amount, o.total.currency)} ?`) && received.mutate()}
+              >
+                ✓ Paiement reçu
+              </Button>
+            </Section>
+          )}
+
           <Section title="Statut">
             <ProblemBanner problem={change.error} />
             {o.nextStates.length === 0 ? (

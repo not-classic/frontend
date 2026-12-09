@@ -1,7 +1,7 @@
 import { api } from './client'
 import type { Ticket } from './checkout'
 
-export type VerificationResult = 'VALID' | 'ALREADY_USED' | 'CANCELLED' | 'FORGED' | 'UNKNOWN' | 'CHECKED_IN'
+export type VerificationResult = 'RESERVED' | 'VALID' | 'ALREADY_USED' | 'CANCELLED' | 'FORGED' | 'UNKNOWN' | 'CHECKED_IN'
 
 export interface Verification {
   result: VerificationResult

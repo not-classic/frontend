@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import type { LocalCartLine } from '@/stores/cartStore'
-import { api, get, post } from './client'
+import { get, post } from './client'
 import type { Money } from './types'
 
 // ---------- Types (miroir de /api/v1/checkout, /orders, /webhooks) ----------
 
-export type PaymentMethod = 'ORANGE_MONEY' | 'MOOV_MONEY' | 'WAVE' | 'CARD' | 'CASH_ON_DELIVERY'
+export type PaymentMethod = 'ORANGE_MONEY' | 'MOOV_MONEY' | 'WAVE' | 'CARD' | 'CASH_ON_DELIVERY' | 'MOBILE_MONEY_TRANSFER'
 export type OrderStatus =
   | 'EN_ATTENTE_PAIEMENT' | 'PAYEE' | 'CONFIRMEE' | 'EN_PRODUCTION' | 'PRETE' | 'EXPEDIEE' | 'LIVREE' | 'ANNULEE' | 'REMBOURSEE'
 
@@ -137,6 +137,8 @@ export interface OrderDetail {
   reservationExpiresAt?: string
   paymentMethods: PaymentMethod[]
   whatsappUrl?: string
+  /** Réservation de billets non payée : où envoyer l'argent et la preuve, et avant quand. */
+  transfer?: { number: string; whatsappUrl: string; deadline?: string }
 }
 
 export interface OrderSummary {
@@ -199,7 +201,7 @@ export interface Ticket {
   code: string
   qrPayload: string
   qrImage?: string
-  status: 'VALID' | 'USED' | 'CANCELLED'
+  status: 'RESERVED' | 'VALID' | 'USED' | 'CANCELLED'
   eventSlug: string
   eventTitle: string
   venueName: string
@@ -243,21 +245,4 @@ export function useMyTickets(enabled: boolean) {
 
 export function useMyOrders(enabled: boolean) {
   return useQuery({ queryKey: ['me', 'orders'], queryFn: () => get<OrderSummary[]>('/me/orders'), enabled })
-}
-
-// ---------- Prestataire simulé (dev) ----------
-
-export interface FakeTransaction {
-  reference: string
-  orderNumber: string
-  amount: Money
-  method: PaymentMethod
-  returnUrl: string
-  outcome: 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'EXPIRED'
-}
-
-export const fakeGatewayApi = {
-  get: (reference: string) => get<FakeTransaction>(`/dev/fake-payments/${reference}`),
-  decide: (reference: string, decision: 'approve' | 'decline') =>
-    api.post<FakeTransaction>(`/dev/fake-payments/${reference}/${decision}`).then((r) => r.data),
 }

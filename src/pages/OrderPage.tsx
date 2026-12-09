@@ -1,48 +1,43 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { motion, useReducedMotion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { SplitText } from '@/components/motion/SplitText'
 import { Price } from '@/components/shop/Price'
 import { TicketCard } from '@/components/events/TicketCard'
-import { checkoutApi, PLACED, type OrderDetail, type PaymentMethod, type Ticket } from '@/lib/api/checkout'
+import { checkoutApi, PLACED, type OrderDetail, type Ticket } from '@/lib/api/checkout'
 import { toProblem } from '@/lib/api/client'
-import { continuePayment } from '@/lib/fedapay'
 
 const STUDIO_BACKDROP = '#d6d5d1'
 
 /**
- * Suivi et confirmation de commande (UC10 étape 7) : le statut est interrogé toutes les 3 s tant que le paiement
- * n'est pas tranché. Commande ferme → message NOT CLASSIC MINDSET (EF-34) ; échec → nouvelle tentative.
+ * Suivi de commande. Paiements validés à la main : articles payés à la livraison (commande confirmée), billets
+ * réservés jusqu'à réception du transfert Mobile Money (la page se met à jour quand l'admin valide le paiement).
  */
 export default function OrderPage() {
   const { number = '' } = useParams()
   const { t } = useTranslation()
-  const qc = useQueryClient()
 
   const status = useQuery({
     queryKey: ['order', number, 'status'],
     queryFn: () => checkoutApi.status(number),
     retry: false,
-    // Retour du prestataire : toujours relire l'état réel, jamais celui d'une visite précédente
     staleTime: 0,
     refetchOnMount: 'always',
-    refetchInterval: (query) => {
-      const s = query.state.data
-      if (!s || s.orderStatus !== 'EN_ATTENTE_PAIEMENT') return false
-      return s.paymentStatus === 'ECHOUE' || s.paymentStatus === 'ANNULE' || s.paymentStatus === 'EXPIRE' ? false : 3000
-    },
   })
   const placed = status.data ? PLACED.includes(status.data.orderStatus) : false
   const detail = useQuery({
-    queryKey: ['order', number, 'detail', placed],
+    queryKey: ['order', number, 'detail', status.data?.orderStatus],
     queryFn: () => checkoutApi.confirmation(number),
     enabled: status.isSuccess,
+    // Réservation de billets : on guette la validation du paiement par l'équipe
+    refetchInterval: (query) => (query.state.data?.transfer ? 20_000 : false),
   })
-  const ticketOrder = detail.data?.kind === 'TICKETS'
+  const order = detail.data
+  const ticketOrder = order?.kind === 'TICKETS'
+  const reserved = Boolean(order?.transfer)
   const tickets = useQuery({
-    queryKey: ['order', number, 'tickets'],
+    queryKey: ['order', number, 'tickets', order?.status, reserved],
     queryFn: () => checkoutApi.tickets(number),
     enabled: placed && ticketOrder,
   })
@@ -70,34 +65,28 @@ export default function OrderPage() {
   }
 
   const s = status.data
-  const awaiting = s.orderStatus === 'EN_ATTENTE_PAIEMENT'
-  const failed = awaiting && (s.paymentStatus === 'ECHOUE' || s.paymentStatus === 'ANNULE' || s.paymentStatus === 'EXPIRE')
-
   return (
     <Shell>
       <p className="label text-mute">{t('order.number', { number })}</p>
-      {placed && ticketOrder ? (
-        <TicketsReady email={detail.data?.email} tickets={tickets.data} loading={tickets.isPending} />
+      {placed && ticketOrder && reserved && order ? (
+        <TicketsReserved order={order} tickets={tickets.data} loading={tickets.isPending} />
+      ) : placed && ticketOrder ? (
+        <TicketsReady email={order?.email} tickets={tickets.data} loading={tickets.isPending} />
       ) : placed ? (
-        <Welcome order={detail.data} cashOnDelivery={s.orderStatus === 'CONFIRMEE'} />
+        <Welcome order={order} cashOnDelivery={s.paymentStatus !== 'CONFIRME'} />
       ) : s.orderStatus === 'ANNULEE' ? (
         <div className="mt-6">
           <SplitText text={t('order.cancelledTitle')} className="text-6xl md:text-8xl" trigger="mount" />
-          <p className="mt-6 max-w-xl text-lg text-mute">{t('order.cancelledBody')}</p>
-          <Link to="/shop" className="btn-signal mt-10">
-            {t('home.explore')}
+          <p className="mt-6 max-w-xl text-lg text-mute">{t(ticketOrder ? 'order.cancelledTicketsBody' : 'order.cancelledBody')}</p>
+          <Link to={ticketOrder ? '/events' : '/shop'} className="btn-signal mt-10">
+            {ticketOrder ? 'OUR EVENTS' : t('home.explore')}
           </Link>
         </div>
-      ) : failed ? (
-        <Retry number={number} methods={detail.data?.paymentMethods ?? []} onRetried={() => void qc.invalidateQueries({ queryKey: ['order', number] })} />
-      ) : (
-        <Waiting />
-      )}
+      ) : order ? (
+        <Finalize order={order} />
+      ) : null}
 
-      {detail.data && <Recap order={detail.data} />}
-      {awaiting && !failed && s.reservationExpiresAt && (
-        <p className="mt-8 text-xs text-mute">{t('order.reservedUntil', { time: new Date(s.reservationExpiresAt).toLocaleTimeString() })}</p>
-      )}
+      {order && <Recap order={order} />}
     </Shell>
   )
 }
@@ -106,21 +95,23 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-screen-xl px-5 pb-32 pt-32 md:px-10 md:pt-44">{children}</div>
 }
 
-function Waiting() {
+/** Commande créée mais paiement pas encore choisi (page fermée trop tôt) : on la finalise ici. */
+function Finalize({ order }: { order: OrderDetail }) {
   const { t } = useTranslation()
-  const reduce = useReducedMotion()
+  const qc = useQueryClient()
+  const method = order.paymentMethods[0]
+  const finalize = useMutation({
+    mutationFn: () => checkoutApi.pay(order.number, method!),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['order', order.number] }),
+  })
   return (
-    <div className="mt-6" aria-live="polite">
-      <SplitText text={t('order.waitingTitle')} className="text-6xl md:text-8xl" trigger="mount" />
-      <div className="mt-8 flex items-center gap-4 text-mute">
-        <motion.span
-          aria-hidden
-          className="block h-3 w-3 rounded-full bg-signal"
-          animate={reduce ? undefined : { opacity: [1, 0.2, 1] }}
-          transition={{ duration: 1.6, repeat: Infinity }}
-        />
-        {t('order.waitingBody')}
-      </div>
+    <div className="mt-6">
+      <SplitText text={t('order.finalizeTitle')} className="text-6xl md:text-8xl" trigger="mount" />
+      <p className="mt-6 max-w-xl text-lg text-mute">{t(order.kind === 'TICKETS' ? 'order.finalizeTicketsBody' : 'order.finalizeBody')}</p>
+      <button type="button" disabled={!method || finalize.isPending} onClick={() => finalize.mutate()} className="btn-signal mt-8 disabled:opacity-50">
+        {t(order.kind === 'TICKETS' ? 'ticketCheckout.reserve' : 'checkout.confirmOrder')}
+      </button>
+      {finalize.isError && <p className="mt-4 text-sm text-signal">{toProblem(finalize.error).detail}</p>}
     </div>
   )
 }
@@ -143,6 +134,55 @@ function Welcome({ order, cashOnDelivery }: { order?: OrderDetail; cashOnDeliver
   )
 }
 
+/** Réservation : instructions de paiement par transfert Mobile Money + preuve WhatsApp, QR de réservation. */
+function TicketsReserved({ order, tickets, loading }: { order: OrderDetail; tickets?: Ticket[]; loading: boolean }) {
+  const { t, i18n } = useTranslation()
+  const transfer = order.transfer!
+  const deadline = transfer.deadline
+    ? new Date(transfer.deadline).toLocaleString(i18n.resolvedLanguage === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'full', timeStyle: 'short' })
+    : null
+  return (
+    <div className="mt-6" aria-live="polite">
+      <SplitText text={t('tickets.reservedTitle')} className="text-6xl leading-[0.9] md:text-8xl" trigger="mount" />
+      <p className="mt-6 max-w-2xl text-lg text-mute">{t('tickets.reservedBody')}</p>
+
+      <ol className="mt-10 max-w-2xl space-y-6 border-2 border-signal p-6 md:p-8">
+        <li>
+          <p className="label text-signal">{t('tickets.step1')}</p>
+          <p className="mt-2 text-lg">
+            {t('tickets.send')} <Price money={order.total} className="font-display text-2xl" /> {t('tickets.byMobileMoney')}
+          </p>
+          <p className="mt-2 font-display text-4xl tracking-wide md:text-5xl">
+            <a href={`tel:${transfer.number.replace(/\s/g, '')}`} className="hover:text-signal">
+              {transfer.number}
+            </a>
+          </p>
+        </li>
+        <li>
+          <p className="label text-signal">{t('tickets.step2')}</p>
+          <p className="mt-2">{t('tickets.sendProof', { number: order.number })}</p>
+          <a href={transfer.whatsappUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-12 items-center gap-3 bg-[#25D366] px-6 text-xs font-bold uppercase tracking-wider text-white transition-opacity hover:opacity-90">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
+              <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z" />
+            </svg>
+            {t('tickets.whatsappProof')}
+          </a>
+        </li>
+        <li>
+          <p className="label text-signal">{t('tickets.step3')}</p>
+          <p className="mt-2 text-mute">{t('tickets.afterValidation')}</p>
+          {deadline && <p className="mt-2 text-xs text-mute">{t('tickets.deadline', { date: deadline })}</p>}
+        </li>
+      </ol>
+
+      <div className="mt-12 grid gap-6 xl:grid-cols-2">
+        {loading && <div className="h-64 animate-pulse bg-ink-soft" />}
+        {tickets?.map((ticket) => <TicketCard key={ticket.code} ticket={ticket} />)}
+      </div>
+    </div>
+  )
+}
+
 function TicketsReady({ email, tickets, loading }: { email?: string; tickets?: Ticket[]; loading: boolean }) {
   const { t } = useTranslation()
   return (
@@ -153,43 +193,6 @@ function TicketsReady({ email, tickets, loading }: { email?: string; tickets?: T
         {loading && <div className="h-64 animate-pulse bg-ink-soft" />}
         {tickets?.map((ticket) => <TicketCard key={ticket.code} ticket={ticket} />)}
       </div>
-    </div>
-  )
-}
-
-function Retry({ number, methods, onRetried }: { number: string; methods: PaymentMethod[]; onRetried: () => void }) {
-  const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
-  const [method, setMethod] = useState<PaymentMethod | undefined>()
-  const chosen = method ?? methods[0]
-  const retry = useMutation({
-    mutationFn: () => checkoutApi.pay(number, chosen!),
-    onSuccess: (p) => {
-      onRetried()
-      if (p.paymentUrl || p.provider === 'fedapay') void continuePayment(p, number, navigate, i18n.resolvedLanguage ?? 'fr')
-    },
-  })
-  return (
-    <div className="mt-6">
-      <SplitText text={t('order.failedTitle')} className="text-6xl md:text-8xl" trigger="mount" />
-      <p className="mt-6 max-w-xl text-lg text-mute">{t('order.failedBody')}</p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        {methods.map((m) => (
-          <button
-            key={m}
-            type="button"
-            aria-pressed={chosen === m}
-            onClick={() => setMethod(m)}
-            className={`h-11 border px-4 text-xs font-semibold uppercase tracking-wider ${chosen === m ? 'border-paper bg-paper text-ink' : 'border-ink-line hover:border-mute'}`}
-          >
-            {t(`checkout.methods.${m}`)}
-          </button>
-        ))}
-      </div>
-      <button type="button" disabled={!chosen || retry.isPending} onClick={() => retry.mutate()} className="btn-signal mt-6 disabled:opacity-50">
-        {t('order.retry')}
-      </button>
-      {retry.isError && <p className="mt-4 text-sm text-signal">{toProblem(retry.error).detail}</p>}
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { Button, ProblemBanner, Section, TextInput } from './ui'
 const RESULTS: Record<VerificationResult, { label: string; hint: string; tone: 'ok' | 'warn' | 'ko'; icon: string }> = {
   VALID: { label: 'Billet valide', hint: 'Vérifie l’identité du titulaire puis valide l’entrée.', tone: 'ok', icon: '✓' },
   CHECKED_IN: { label: 'Entrée validée', hint: 'Le billet ne pourra plus être utilisé.', tone: 'ok', icon: '✓' },
+  RESERVED: { label: 'Réservation non payée', hint: 'Paiement pas encore validé : entrée refusée. Si la preuve a été reçue, valide le paiement dans Commandes.', tone: 'ko', icon: '!' },
   ALREADY_USED: { label: 'Déjà utilisé', hint: 'Ce billet a déjà servi : entrée refusée.', tone: 'ko', icon: '!' },
   CANCELLED: { label: 'Billet annulé', hint: 'Commande remboursée : entrée refusée.', tone: 'ko', icon: '×' },
   FORGED: { label: 'QR code falsifié', hint: 'La signature ne correspond pas : ce n’est pas un billet NOT CLASSIC.', tone: 'ko', icon: '×' },

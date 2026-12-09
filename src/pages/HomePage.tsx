@@ -54,8 +54,8 @@ export default function HomePage() {
           </div>
           <span id="home-collections" className="sr-only">{t('home.latestCollections')}</span>
           <div className="grid gap-5 md:grid-cols-3 md:gap-6">
-            {home.collections.map((c, i) => (
-              <div key={c.id} className={i === 1 ? 'md:mt-24' : ''}>
+            {home.collections.map((c) => (
+              <div key={c.id}>
                 <CollectionTile collection={c} />
               </div>
             ))}

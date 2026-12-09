@@ -8,8 +8,7 @@ import { checkoutApi, orderTokens, toLineRequests, type PaymentMethod, type Quot
 import { toProblem } from '@/lib/api/client'
 import type { ProblemDetail } from '@/lib/api/types'
 import { useAuthStore } from '@/stores/authStore'
-import { PaymentBadge, SecuredBy } from '@/components/checkout/PaymentBadge'
-import { continuePayment } from '@/lib/fedapay'
+import { ComingSoonPayments, PaymentBadge } from '@/components/checkout/PaymentBadge'
 import { lineGroup, useCartStore } from '@/stores/cartStore'
 
 /** Pays proposés : Burkina Faso et UEMOA d'abord (F CFA), puis l'international (euros). */
@@ -99,7 +98,8 @@ export default function CheckoutPage() {
     },
     onSuccess: ({ order, payment }) => {
       clearCart('items')
-      void continuePayment(payment, order.number, navigate, lang)
+      void payment
+      navigate(`/commande/${order.number}`)
     },
     onError: (e) => {
       setError(toProblem(e))
@@ -198,7 +198,8 @@ export default function CheckoutPage() {
                 </Choice>
               ))}
             </div>
-            {q?.paymentMethods.some((m) => m === 'ORANGE_MONEY' || m === 'MOOV_MONEY' || m === 'WAVE') && <SecuredBy />}
+            {q && q.paymentMethods.length === 0 && <p className="text-sm text-signal">{t('checkout.noPaymentMethod')}</p>}
+            <ComingSoonPayments />
             <label className="mt-6 flex flex-col gap-2">
               <span className="label text-mute">{t('checkout.notes')}</span>
               <textarea
@@ -237,7 +238,7 @@ export default function CheckoutPage() {
           >
             {place.isPending ? t('checkout.placing') : q ? (
               <>
-                {selectedMethod === 'CASH_ON_DELIVERY' ? t('checkout.confirmOrder') : t('checkout.pay')} <Price money={q.total} />
+                {t('checkout.confirmOrder')} <Price money={q.total} />
               </>
             ) : (
               t('checkout.pay')

@@ -283,14 +283,16 @@
       "MOOV_MONEY": "Moov Money",
       "CARD": "Carte bancaire",
       "CASH_ON_DELIVERY": "Paiement à la livraison",
-      "WAVE": "Wave"
+      "WAVE": "Wave",
+      "MOBILE_MONEY_TRANSFER": "Transfert Mobile Money"
     },
     "methodHints": {
       "ORANGE_MONEY": "Validation sur ton téléphone.",
       "MOOV_MONEY": "Validation sur ton téléphone.",
       "CARD": "Visa, Mastercard — page sécurisée du prestataire.",
-      "CASH_ON_DELIVERY": "En espèces ou Mobile Money au coursier.",
-      "WAVE": "Validation sur ton téléphone."
+      "CASH_ON_DELIVERY": "En espèces au coursier ou au retrait.",
+      "WAVE": "Validation sur ton téléphone.",
+      "MOBILE_MONEY_TRANSFER": "Orange Money ou Moov Money, preuve par WhatsApp."
     },
     "issues": {
       "SOLD_OUT": "Épuisé — retire-le du panier.",
@@ -316,7 +318,10 @@
       "EXHAUSTED": "Ce code a atteint sa limite.",
       "MIN_ORDER": "Montant minimum non atteint pour ce code."
     },
-    "onlyTickets": "Ton panier ne contient que des billets : ils se commandent dans la billetterie."
+    "onlyTickets": "Ton panier ne contient que des billets : ils se commandent dans la billetterie.",
+    "comingSoon": "Paiement en ligne",
+    "soon": "Bientôt disponible",
+    "noPaymentMethod": "Pour l'instant, le paiement se fait à la livraison au Burkina Faso uniquement. Le paiement en ligne (international) arrive bientôt."
   },
   "order": {
     "number": "Commande {{number}}",
@@ -343,7 +348,11 @@
       "LIVREE": "Livrée",
       "ANNULEE": "Annulée",
       "REMBOURSEE": "Remboursée"
-    }
+    },
+    "finalizeTitle": "Presque fini.",
+    "finalizeBody": "Confirme ta commande : tu paieras à la livraison.",
+    "finalizeTicketsBody": "Confirme ta réservation pour bloquer tes places.",
+    "cancelledTicketsBody": "La réservation n'a pas été payée à temps : les places ont été libérées. Tu peux réserver à nouveau."
   },
   "fakePayment": {
     "banner": "Prestataire de paiement SIMULÉ — environnement de développement, aucun argent réel.",
@@ -357,8 +366,13 @@
     "holder": "Titulaire",
     "holderHint": "Les billets sont nominatifs, au nom de l'acheteur : une pièce d'identité peut être demandée à l'entrée.",
     "emailHint": "Tes billets et leurs QR codes arrivent ici.",
-    "note": "Places réservées 15 minutes pendant le paiement. Billets émis dès le paiement confirmé.",
-    "empty": "Aucun billet dans ton panier."
+    "note": "Sans paiement sous 48 h, la réservation est annulée et les places libérées.",
+    "empty": "Aucun billet dans ton panier.",
+    "reserve": "Réserver mes billets",
+    "howTitle": "Comment ça marche",
+    "how1": "Tu réserves : tes places sont bloquées et tu reçois un QR de réservation.",
+    "how2": "Tu envoies le montant par Orange Money ou Moov Money au +226 64 28 72 23, puis la preuve par WhatsApp au même numéro.",
+    "how3": "Dès validation, tes billets deviennent valables pour l'entrée et arrivent par e-mail."
   },
   "tickets": {
     "readyTitle": "Tes billets sont prêts.",
@@ -369,6 +383,19 @@
     "used": "Utilisé le {{date}}",
     "cancelled": "Billet annulé",
     "qrAlt": "QR code du billet {{code}}",
-    "mine": "Mes billets"
+    "mine": "Mes billets",
+    "reservedTitle": "Places réservées.",
+    "reservedBody": "Ta réservation est enregistrée. Deux étapes pour la transformer en billets valables à l'entrée :",
+    "step1": "1. Paie",
+    "send": "Envoie",
+    "byMobileMoney": "par Orange Money ou Moov Money au :",
+    "step2": "2. Envoie la preuve",
+    "sendProof": "Capture ou SMS de confirmation, par WhatsApp au même numéro, avec ta référence {{number}}.",
+    "whatsappProof": "Envoyer la preuve sur WhatsApp",
+    "step3": "3. Validation",
+    "afterValidation": "Dès qu'on a vérifié ton paiement, tes billets deviennent valables : cette page se met à jour et tu les reçois par e-mail.",
+    "deadline": "À payer avant le {{date}}, sinon la réservation est annulée.",
+    "reservationBadge": "Réservation",
+    "reservedNote": "QR de réservation : pas encore valable à l'entrée. Il le devient dès que ton paiement est validé."
   }
 }

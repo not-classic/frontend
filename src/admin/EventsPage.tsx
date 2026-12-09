@@ -486,7 +486,7 @@ function TiersSection({ event, onSaved }: { event: AdminEvent; onSaved: (e: Admi
   )
 }
 
-const TICKET_STATUS = { VALID: 'Valide', USED: 'Utilisé', CANCELLED: 'Annulé' } as const
+const TICKET_STATUS = { RESERVED: 'Réservé (non payé)', VALID: 'Valide', USED: 'Utilisé', CANCELLED: 'Annulé' } as const
 
 /** Billets émis pour l'événement : titulaire, catégorie, état, entrée. Le contrôle se fait dans « Contrôle billets ». */
 function IssuedTickets({ eventId }: { eventId: number }) {

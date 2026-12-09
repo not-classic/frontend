@@ -10,11 +10,15 @@ import type { Ticket } from '@/lib/api/checkout'
 export function TicketCard({ ticket }: { ticket: Ticket }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage ?? 'fr'
-  const inactive = ticket.status !== 'VALID'
+  const reserved = ticket.status === 'RESERVED'
+  const inactive = ticket.status === 'USED' || ticket.status === 'CANCELLED'
   return (
     <article className={`grid overflow-hidden border border-ink-line sm:grid-cols-[minmax(0,1fr)_auto] ${inactive ? 'opacity-60' : ''}`}>
       <div className="flex flex-col p-6">
-        <p className="label text-signal">{ticket.tierName}</p>
+        <p className="label text-signal">
+          {ticket.tierName}
+          {reserved && <span className="ml-3 border border-amber-400/70 px-2 py-0.5 text-amber-300">{t('tickets.reservationBadge')}</span>}
+        </p>
         <Link to={`/events/${ticket.eventSlug}`} className="mt-2 font-display text-3xl uppercase leading-none hover:text-signal md:text-4xl">
           {ticket.eventTitle}
         </Link>
@@ -38,6 +42,7 @@ export function TicketCard({ ticket }: { ticket: Ticket }) {
             </div>
           )}
         </dl>
+        {reserved && <p className="mt-6 text-xs text-amber-200">{t('tickets.reservedNote')}</p>}
         {inactive && (
           <p className="label mt-6 text-signal">
             {ticket.status === 'USED'
@@ -46,7 +51,7 @@ export function TicketCard({ ticket }: { ticket: Ticket }) {
           </p>
         )}
       </div>
-      <div className="flex items-center justify-center border-t border-dashed border-ink-line bg-paper p-5 sm:border-l sm:border-t-0">
+      <div className={`flex items-center justify-center border-t border-dashed border-ink-line bg-paper p-5 sm:border-l sm:border-t-0 ${reserved ? 'opacity-60' : ''}`}>
         {ticket.qrImage ? (
           <img src={ticket.qrImage} alt={t('tickets.qrAlt', { code: ticket.code })} width={180} height={180} className="h-44 w-44 [image-rendering:pixelated]" />
         ) : (
