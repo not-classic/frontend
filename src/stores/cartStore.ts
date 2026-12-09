@@ -23,9 +23,12 @@ export interface LocalCartLine {
 interface CartState {
   lines: LocalCartLine[]
   add: (line: Omit<LocalCartLine, 'quantity'>, quantity?: number) => void
+  setQuantity: (key: string, quantity: number) => void
+  remove: (key: string) => void
+  clear: () => void
 }
 
-const MAX_PER_LINE = 10
+export const MAX_PER_LINE = 10
 
 /**
  * Panier local (Sprint 1-2) : mémorise les ajouts depuis la fiche produit et le Custom Studio.
@@ -47,6 +50,12 @@ export const useCartStore = create<CartState>()(
           }
           return { lines: [...state.lines, { ...line, quantity: Math.min(MAX_PER_LINE, quantity) }] }
         }),
+      setQuantity: (key, quantity) =>
+        set((state) => ({
+          lines: state.lines.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(MAX_PER_LINE, quantity)) } : l)),
+        })),
+      remove: (key) => set((state) => ({ lines: state.lines.filter((l) => l.key !== key) })),
+      clear: () => set({ lines: [] }),
     }),
     {
       name: 'nc.cart',
@@ -63,3 +72,17 @@ export const useCartStore = create<CartState>()(
     },
   ),
 )
+
+/** Ouverture du tiroir panier (non persistée) : depuis le header ou juste après un ajout. */
+export const useCartDrawer = create<{ open: boolean; openCart: () => void; closeCart: () => void }>()((set) => ({
+  open: false,
+  openCart: () => set({ open: true }),
+  closeCart: () => set({ open: false }),
+}))
+
+/** Sous-total local par devise (une seule devise en pratique : XOF). */
+export function cartSubtotal(lines: LocalCartLine[]): Money | null {
+  if (lines.length === 0) return null
+  const currency = lines[0]!.unitPrice.currency
+  return { currency, amount: lines.reduce((sum, l) => sum + l.unitPrice.amount * l.quantity, 0) }
+}

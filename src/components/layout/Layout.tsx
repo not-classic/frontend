@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'framer-motion'
 import { useEffect } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
+import { CartDrawer } from '@/components/cart/CartDrawer'
 import { Cursor } from '@/components/motion/Cursor'
 import { PageTransition } from '@/components/motion/PageTransition'
 import { ScrollProgress } from '@/components/motion/ScrollProgress'
@@ -26,6 +27,7 @@ export function Layout() {
         </AnimatePresence>
       </main>
       <Footer />
+      <CartDrawer />
     </div>
   )
 }

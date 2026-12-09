@@ -184,5 +184,23 @@
     "myCreations": "Mes créations",
     "noCreations": "Aucune création sauvegardée pour l'instant.",
     "open": "OUVRIR"
+  },
+  "cart": {
+    "title": "Panier",
+    "creation": "Création Custom Studio",
+    "size": "Taille",
+    "quantityOf": "Quantité de {{name}}",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité",
+    "remove": "Retirer",
+    "subtotal": "Sous-total",
+    "items_one": "{{count}} article",
+    "items_other": "{{count}} articles",
+    "shippingNote": "Livraison et éventuel code promo calculés à l’étape suivante.",
+    "checkout": "Passer commande",
+    "checkoutSoon": "Le paiement (Mobile Money, carte, à la livraison) ouvre très bientôt.",
+    "viewCart": "Voir le panier",
+    "empty": "Ton panier est vide.",
+    "emptyHint": "Explore la collection ou compose ta propre pièce dans le Custom Studio."
   }
 }

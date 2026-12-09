@@ -18,6 +18,7 @@ export const router = createBrowserRouter([
       { path: 'mindset', lazy: page(() => import('@/pages/MindsetPage')) },
       { path: 'contact', lazy: page(() => import('@/pages/ContactPage')) },
       { path: 'compte', lazy: page(() => import('@/pages/AccountPage')) },
+      { path: 'panier', lazy: page(() => import('@/pages/CartPage')) },
       { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
     ],
   },

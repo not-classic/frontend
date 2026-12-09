@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { lockScroll, unlockScroll } from '@/components/motion/smoothScroll'
-import { useCartStore } from '@/stores/cartStore'
+import { useCartDrawer, useCartStore } from '@/stores/cartStore'
 import { useAuthStore } from '@/stores/authStore'
 import { LanguageSwitch } from './LanguageSwitch'
 import { NAV_ITEMS } from './navItems'
@@ -13,6 +13,7 @@ export function Header() {
   const location = useLocation()
   const reduce = useReducedMotion()
   const cartCount = useCartStore((s) => s.lines.reduce((sum, l) => sum + l.quantity, 0))
+  const openCart = useCartDrawer((s) => s.openCart)
   const [scrolled, setScrolled] = useState(false)
   const [openAt, setOpenAt] = useState<string | null>(null)
   // Le menu mobile se ferme de lui-même dès que l'URL change
@@ -78,10 +79,15 @@ export function Header() {
         <div className="flex items-center gap-6">
           <LanguageSwitch className="hidden lg:flex" />
           <AccountLink />
-          {/* Compteur du panier local ; la page panier arrive au Sprint 3 */}
-          <span className="label" aria-label={t('nav.cartCount', { count: cartCount })}>
+          <button
+            type="button"
+            onClick={openCart}
+            aria-haspopup="dialog"
+            aria-label={t('nav.cartCount', { count: cartCount })}
+            className="label transition-colors hover:text-signal"
+          >
             {t('nav.cart')} <span className={cartCount > 0 ? 'text-signal' : 'text-mute'}>({cartCount})</span>
-          </span>
+          </button>
           <button
             type="button"
             className="label lg:hidden"

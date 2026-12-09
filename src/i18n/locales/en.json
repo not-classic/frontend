@@ -184,5 +184,23 @@
     "myCreations": "My creations",
     "noCreations": "No saved creation yet.",
     "open": "OPEN"
+  },
+  "cart": {
+    "title": "Cart",
+    "creation": "Custom Studio creation",
+    "size": "Size",
+    "quantityOf": "Quantity of {{name}}",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "shippingNote": "Shipping and promo code are calculated at the next step.",
+    "checkout": "Checkout",
+    "checkoutSoon": "Payment (Mobile Money, card, cash on delivery) opens very soon.",
+    "viewCart": "View cart",
+    "empty": "Your cart is empty.",
+    "emptyHint": "Explore the collection or build your own piece in the Custom Studio."
   }
 }

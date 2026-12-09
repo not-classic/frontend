@@ -7,7 +7,7 @@ import { ProductBadges } from '@/components/shop/ProductBadges'
 import { SizeGuideTable } from '@/components/shop/SizeGuideTable'
 import { Modal } from '@/components/ui/Modal'
 import { useProduct, type ProductDetail, type Variant } from '@/lib/api/catalog'
-import { useCartStore } from '@/stores/cartStore'
+import { useCartDrawer, useCartStore } from '@/stores/cartStore'
 
 export default function ProductPage() {
   const { slug } = useParams()
@@ -47,6 +47,7 @@ export default function ProductPage() {
 function ProductView({ product }: { product: ProductDetail }) {
   const { t } = useTranslation()
   const add = useCartStore((s) => s.add)
+  const openCart = useCartDrawer((s) => s.openCart)
   const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0]
   const [colorId, setColorId] = useState<number | undefined>(firstAvailable?.colorId)
   const [sizeId, setSizeId] = useState<number | undefined>(undefined)
@@ -88,6 +89,7 @@ function ProductView({ product }: { product: ProductDetail }) {
       unitPrice: selected.price,
     })
     setAddedAt(Date.now())
+    openCart()
   }
 
   return (

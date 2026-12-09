@@ -15,7 +15,7 @@ import {
   type Placement,
   type StudioConfig,
 } from '@/lib/api/studio'
-import { useCartStore } from '@/stores/cartStore'
+import { useCartDrawer, useCartStore } from '@/stores/cartStore'
 import { clampPlacement, designAspect, zoneAspect } from '@/studio/geometry'
 import { DesignTextures, type Textures } from '@/studio/DesignTextures'
 import { PreviewExporter } from '@/studio/PreviewExporter'
@@ -121,6 +121,7 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
   const { t } = useTranslation()
   const store = useStudioStore()
   const addToCart = useCartStore((s) => s.add)
+  const openCart = useCartDrawer((s) => s.openCart)
   const containerRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<Konva.Stage>(null)
   const [width, setWidth] = useState(480)
@@ -239,6 +240,7 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
           unitPrice: created.price,
         })
         setFeedback({ kind: 'ok', text: t('studio.added') })
+        openCart()
       } else if (created.shareToken) {
         setFeedback({ kind: 'ok', text: t('studio.shareReady'), shareUrl: `${window.location.origin}/studio?c=${created.shareToken}` })
       }
