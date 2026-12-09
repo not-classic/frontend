@@ -33,7 +33,9 @@ export default function AdminLayout() {
     }
   }, [accessToken])
 
-  if (!checked) return <p className="p-10 text-sm text-mute">Chargement…</p>
+  // Un jeton présent suffit : la restauration le pose PUIS relance cet effet, dont le nettoyage annule le
+  // setChecked de la première exécution (bug « Chargement… » infini après rechargement).
+  if (!checked && !accessToken) return <p className="p-10 text-sm text-mute">Chargement…</p>
   if (!accessToken || !user) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
   if (user.role !== 'ADMIN' && user.role !== 'OPERATOR') return <Navigate to="/" replace />
 
