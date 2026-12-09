@@ -305,6 +305,7 @@ export function PaymentLogo({ method }: { method: PaymentMethod }) {
   const styles: Record<PaymentMethod, { bg: string; fg: string; text: string }> = {
     ORANGE_MONEY: { bg: '#ff7900', fg: '#000', text: 'OM' },
     MOOV_MONEY: { bg: '#0067b1', fg: '#fff', text: 'MOOV' },
+    WAVE: { bg: '#1dc3f1', fg: '#0b1f3a', text: 'WAVE' },
     CARD: { bg: '#f5f5f2', fg: '#111', text: 'CB' },
     CASH_ON_DELIVERY: { bg: '#2a2a2a', fg: '#f5f5f2', text: 'CFA' },
   }

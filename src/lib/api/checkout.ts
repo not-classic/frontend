@@ -5,7 +5,7 @@ import type { Money } from './types'
 
 // ---------- Types (miroir de /api/v1/checkout, /orders, /webhooks) ----------
 
-export type PaymentMethod = 'ORANGE_MONEY' | 'MOOV_MONEY' | 'CARD' | 'CASH_ON_DELIVERY'
+export type PaymentMethod = 'ORANGE_MONEY' | 'MOOV_MONEY' | 'WAVE' | 'CARD' | 'CASH_ON_DELIVERY'
 export type OrderStatus =
   | 'EN_ATTENTE_PAIEMENT' | 'PAYEE' | 'CONFIRMEE' | 'EN_PRODUCTION' | 'PRETE' | 'EXPEDIEE' | 'LIVREE' | 'ANNULEE' | 'REMBOURSEE'
 
@@ -99,7 +99,7 @@ export interface PaymentState {
   orderNumber: string
   orderStatus: OrderStatus
   reservationExpiresAt?: string
-  paymentStatus?: 'INITIE' | 'EN_ATTENTE' | 'CONFIRME' | 'ECHOUE' | 'EXPIRE' | 'REMBOURSE'
+  paymentStatus?: 'INITIE' | 'EN_ATTENTE' | 'CONFIRME' | 'ECHOUE' | 'ANNULE' | 'EXPIRE' | 'REMBOURSE'
   paymentMethod?: PaymentMethod
   failureReason?: string
 }

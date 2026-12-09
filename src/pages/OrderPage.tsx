@@ -30,7 +30,7 @@ export default function OrderPage() {
     refetchInterval: (query) => {
       const s = query.state.data
       if (!s || s.orderStatus !== 'EN_ATTENTE_PAIEMENT') return false
-      return s.paymentStatus === 'ECHOUE' || s.paymentStatus === 'EXPIRE' ? false : 3000
+      return s.paymentStatus === 'ECHOUE' || s.paymentStatus === 'ANNULE' || s.paymentStatus === 'EXPIRE' ? false : 3000
     },
   })
   const placed = status.data ? PLACED.includes(status.data.orderStatus) : false
@@ -70,7 +70,7 @@ export default function OrderPage() {
 
   const s = status.data
   const awaiting = s.orderStatus === 'EN_ATTENTE_PAIEMENT'
-  const failed = awaiting && (s.paymentStatus === 'ECHOUE' || s.paymentStatus === 'EXPIRE')
+  const failed = awaiting && (s.paymentStatus === 'ECHOUE' || s.paymentStatus === 'ANNULE' || s.paymentStatus === 'EXPIRE')
 
   return (
     <Shell>

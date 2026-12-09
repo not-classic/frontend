@@ -25,8 +25,8 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
 }
 
 const PAYMENT_LABELS: Record<string, string> = {
-  ORANGE_MONEY: 'Orange Money', MOOV_MONEY: 'Moov Money', CARD: 'Carte', CASH_ON_DELIVERY: 'À la livraison',
-  INITIE: 'Initié', EN_ATTENTE: 'En attente', CONFIRME: 'Confirmé', ECHOUE: 'Échoué', EXPIRE: 'Expiré', REMBOURSE: 'Remboursé',
+  ORANGE_MONEY: 'Orange Money', MOOV_MONEY: 'Moov Money', WAVE: 'Wave', CARD: 'Carte', CASH_ON_DELIVERY: 'À la livraison',
+  INITIE: 'Initié', EN_ATTENTE: 'En attente', CONFIRME: 'Confirmé', ECHOUE: 'Échoué', ANNULE: 'Annulé', EXPIRE: 'Expiré', REMBOURSE: 'Remboursé',
 }
 
 const dateTime = (iso?: string) => (iso ? new Date(iso).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : '—')

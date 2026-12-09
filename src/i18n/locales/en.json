@@ -282,13 +282,15 @@
       "ORANGE_MONEY": "Orange Money",
       "MOOV_MONEY": "Moov Money",
       "CARD": "Card",
-      "CASH_ON_DELIVERY": "Cash on delivery"
+      "CASH_ON_DELIVERY": "Cash on delivery",
+      "WAVE": "Wave"
     },
     "methodHints": {
       "ORANGE_MONEY": "Confirm on your phone.",
       "MOOV_MONEY": "Confirm on your phone.",
       "CARD": "Visa, Mastercard — provider's secure page.",
-      "CASH_ON_DELIVERY": "Cash or Mobile Money to the courier."
+      "CASH_ON_DELIVERY": "Cash or Mobile Money to the courier.",
+      "WAVE": "Confirm on your phone (via FedaPay)."
     },
     "issues": {
       "SOLD_OUT": "Sold out — remove it from your cart.",
