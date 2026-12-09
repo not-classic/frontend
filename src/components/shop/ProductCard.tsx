@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { ProductCard as ProductCardData } from '@/lib/api/catalog'
 import { Price } from './Price'
@@ -11,10 +12,11 @@ interface Props {
 
 /** Carte produit : photo plein cadre 3:4, visuel de survol en fondu lent (desktop), informations minimales. */
 export function ProductCard({ product, priority = false }: Props) {
+  const { t } = useTranslation()
   const { image, hoverImage } = product
   return (
     <article className="group">
-      <Link to={`/shop/${product.slug}`} className="block">
+      <Link to={`/shop/${product.slug}`} className="block" data-cursor={t('home.view')}>
         <div className="relative aspect-[3/4] overflow-hidden bg-ink-soft">
           {image && (
             <img

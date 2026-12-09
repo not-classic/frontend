@@ -133,6 +133,7 @@ export interface ProductFilters {
   minPrice?: number
   maxPrice?: number
   inStock?: boolean
+  exclusive?: boolean
   sort?: string
 }
 

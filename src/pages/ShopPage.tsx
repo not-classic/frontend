@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Reveal } from '@/components/motion/Reveal'
+import { SplitText } from '@/components/motion/SplitText'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { Modal } from '@/components/ui/Modal'
 import { useFacets, useProducts, type CollectionType, type Facets, type ProductFilters } from '@/lib/api/catalog'
@@ -27,6 +28,7 @@ function readFilters(params: URLSearchParams): ProductFilters {
     minPrice: num('minPrice'),
     maxPrice: num('maxPrice'),
     inStock: params.get('inStock') === 'true' ? true : undefined,
+    exclusive: params.get('exclusive') === 'true' ? true : undefined,
     sort: params.get('sort') ?? undefined,
   }
 }
@@ -62,7 +64,7 @@ export default function ShopPage() {
       <button
         type="button"
         aria-pressed={active}
-        onClick={() => update({ category: undefined, collectionType: undefined, collection: undefined, ...changes })}
+        onClick={() => update({ category: undefined, collectionType: undefined, collection: undefined, exclusive: undefined, ...changes })}
         className={`label whitespace-nowrap border-b pb-2 transition-colors duration-500 ${
           active ? 'border-signal text-paper' : 'border-transparent text-mute hover:text-paper'
         }`}
@@ -72,7 +74,7 @@ export default function ShopPage() {
     </li>
   )
 
-  const noScope = !filters.category && !filters.collectionType && !filters.collection
+  const noScope = !filters.category && !filters.collectionType && !filters.collection && !filters.exclusive
 
   return (
     <div className="mx-auto max-w-screen-2xl px-5 pb-32 pt-32 md:px-10 md:pt-44">
@@ -87,7 +89,7 @@ export default function ShopPage() {
           </>
         ) : (
           <>
-            <h1 className="text-6xl md:text-8xl xl:text-9xl">{t('shop.title')}</h1>
+            <SplitText text={t('shop.title')} className="text-6xl md:text-8xl xl:text-9xl" trigger="mount" />
             <p className="mt-8 max-w-xl text-lg text-mute">{t('shop.intro')}</p>
           </>
         )}

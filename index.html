@@ -16,8 +16,56 @@
     <meta property="og:image" content="/brand/logo.png" />
     <link rel="icon" type="image/png" href="/brand/logo-white.webp" />
     <link rel="preload" as="image" href="/brand/logo-white.webp" type="image/webp" />
+    <!--
+      Loader immersif : CSS pur, affiché avant le JavaScript (chargement / rechargement complet uniquement).
+      Retiré par src/app/loader.ts dès que l'application est prête (durée mini ~1 s, maxi 3 s).
+    -->
+    <style>
+      @property --nc-p { syntax: '<integer>'; inherits: false; initial-value: 0; }
+      html { background: #111111; }
+      #nc-loader {
+        position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+        background: #111111; color: #fff; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        clip-path: inset(0 0 0 0);
+        transition: clip-path 900ms cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      #nc-loader.nc-out { clip-path: inset(0 0 100% 0); }
+      #nc-loader .nc-stage { display: grid; justify-items: center; gap: 28px; }
+      #nc-loader .nc-logo { width: min(58vw, 380px); overflow: hidden; }
+      #nc-loader .nc-logo img {
+        display: block; width: 100%; height: auto;
+        clip-path: inset(100% 0 0 0); transform: scale(1.12);
+        animation: nc-reveal 1100ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+      }
+      #nc-loader .nc-bar { width: min(58vw, 380px); height: 2px; background: #2a2a2a; overflow: hidden; }
+      #nc-loader .nc-bar span {
+        display: block; height: 100%; background: #e30613; transform: scaleX(0); transform-origin: left;
+        animation: nc-fill 1800ms cubic-bezier(0.65, 0, 0.35, 1) 200ms forwards;
+      }
+      #nc-loader .nc-meta {
+        width: min(58vw, 380px); display: flex; justify-content: space-between;
+        font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: #8a8a8a;
+      }
+      #nc-loader .nc-count { color: #fff; font-variant-numeric: tabular-nums; animation: nc-count 1800ms cubic-bezier(0.65, 0, 0.35, 1) 200ms forwards; }
+      #nc-loader .nc-count::after { counter-reset: p var(--nc-p); content: counter(p); }
+      @keyframes nc-reveal { to { clip-path: inset(0 0 0 0); transform: scale(1); } }
+      @keyframes nc-fill { to { transform: scaleX(1); } }
+      @keyframes nc-count { to { --nc-p: 100; } }
+      @media (prefers-reduced-motion: reduce) {
+        #nc-loader { transition: opacity 300ms linear; }
+        #nc-loader.nc-out { clip-path: none; opacity: 0; }
+        #nc-loader * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+      }
+    </style>
   </head>
   <body>
+    <div id="nc-loader" role="status" aria-label="Chargement — NOT CLASSIC">
+      <div class="nc-stage">
+        <div class="nc-logo"><img src="/brand/logo-white.webp" alt="" width="1101" height="659" /></div>
+        <div class="nc-bar"><span></span></div>
+        <div class="nc-meta"><span>THINK DIFFERENT. WEAR DIFFERENT.</span><span class="nc-count"></span></div>
+      </div>
+    </div>
     <div id="root"></div>
     <noscript>NOT CLASSIC requiert JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>

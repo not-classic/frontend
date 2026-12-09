@@ -2,7 +2,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { lockScroll, unlockScroll } from '@/components/motion/smoothScroll'
 import { useCartStore } from '@/stores/cartStore'
+import { useAuthStore } from '@/stores/authStore'
 import { LanguageSwitch } from './LanguageSwitch'
 import { NAV_ITEMS } from './navItems'
 
@@ -24,11 +26,14 @@ export function Header() {
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
     if (!open) return
+    lockScroll()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenAt(null)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      unlockScroll()
+    }
   }, [open])
 
   return (
@@ -72,6 +77,7 @@ export function Header() {
 
         <div className="flex items-center gap-6">
           <LanguageSwitch className="hidden lg:flex" />
+          <AccountLink />
           {/* Compteur du panier local ; la page panier arrive au Sprint 3 */}
           <span className="label" aria-label={t('nav.cartCount', { count: cartCount })}>
             {t('nav.cart')} <span className={cartCount > 0 ? 'text-signal' : 'text-mute'}>({cartCount})</span>
@@ -127,5 +133,33 @@ export function Header() {
         )}
       </AnimatePresence>
     </header>
+  )
+}
+
+/** Accès au compte client : « Connexion » ou l'initiale du client connecté (compte optionnel). */
+function AccountLink() {
+  const { t } = useTranslation()
+  const user = useAuthStore((s) => s.user)
+  const initial = (user?.firstName ?? user?.email ?? '').charAt(0).toUpperCase()
+  return (
+    <NavLink
+      to="/compte"
+      aria-label={user ? t('nav.myAccount') : t('nav.signIn')}
+      className={({ isActive }) =>
+        `label flex items-center gap-2 transition-colors ${isActive ? 'text-paper' : 'text-mute hover:text-paper'}`
+      }
+    >
+      {user ? (
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-signal text-[0.7rem] tracking-normal text-paper">{initial}</span>
+      ) : (
+        <>
+          <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="1.8">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+          </svg>
+          <span className="hidden sm:inline">{t('nav.signIn')}</span>
+        </>
+      )}
+    </NavLink>
   )
 }

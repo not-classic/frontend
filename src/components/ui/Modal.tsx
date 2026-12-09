@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { lockScroll, unlockScroll } from '@/components/motion/smoothScroll'
 
 interface ModalProps {
   open: boolean
@@ -47,10 +48,10 @@ export function Modal({ open, onClose, title, children, variant = 'center' }: Mo
       }
     }
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+    lockScroll()
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      unlockScroll()
       previous?.focus()
     }
   }, [open])
@@ -78,6 +79,7 @@ export function Modal({ open, onClose, title, children, variant = 'center' }: Mo
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
+            data-lenis-prevent
             className={`${layout} outline-none`}
             initial={variant === 'panel' ? { x: '100%' } : { opacity: 0 }}
             animate={variant === 'panel' ? { x: 0 } : { opacity: 1 }}

@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 import { queryClient } from '@/app/queryClient'
+import { dismissLoader } from '@/app/loader'
 import { router } from '@/app/router'
 import '@fontsource/anton/400.css'
 import '@fontsource-variable/inter'
@@ -23,3 +24,6 @@ createRoot(root).render(
     </MotionConfig>
   </StrictMode>,
 )
+
+// Le loader immersif (index.html) se retire quand l'application est montée et les polices prêtes
+dismissLoader()
