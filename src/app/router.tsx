@@ -32,6 +32,8 @@ export const router = createBrowserRouter([
       { path: 'collections', lazy: async () => ({ Component: (await import('@/admin/CollectionsPage')).CollectionsListPage }) },
       { path: 'collections/:id', lazy: async () => ({ Component: (await import('@/admin/CollectionsPage')).CollectionEditPage }) },
       { path: 'categories', lazy: page(() => import('@/admin/CategoriesPage')) },
+      { path: 'studio/garments', lazy: page(() => import('@/admin/StudioGarmentsPage')) },
+      { path: 'studio/designs', lazy: page(() => import('@/admin/StudioDesignsPage')) },
       { path: 'settings', lazy: page(() => import('@/admin/SettingsPage')) },
     ],
   },

@@ -162,7 +162,101 @@ export interface Setting {
   publicValue: boolean
 }
 
+// ---------- Custom Studio ----------
+
+export type Mannequin = 'MALE' | 'FEMALE'
+export type GarmentView = 'FRONT' | 'BACK'
+
+export interface AdminGarmentType {
+  id: number
+  code: string
+  name: I18nText
+  customBasePrice: Money
+  customizable: boolean
+  position: number
+  active: boolean
+  colorIds: number[]
+}
+
+export type GarmentTypePayload = Omit<AdminGarmentType, 'id' | 'customBasePrice'> & { customBasePrice: number; currency?: string }
+
+export interface AdminZone {
+  id: number
+  garmentTypeId: number
+  code: string
+  name: I18nText
+  view: GarmentView
+  x: number
+  y: number
+  width: number
+  height: number
+  extraPrice: Money
+  position: number
+  active: boolean
+}
+
+export type ZonePayload = Omit<AdminZone, 'id' | 'extraPrice'> & { extraPrice: number }
+
+export interface AdminMockup {
+  id: number
+  garmentTypeId: number
+  mannequin: Mannequin
+  view: GarmentView
+  baseLayerUrl: string
+  shadowLayerUrl?: string
+  maskUrl?: string
+  widthPx: number
+  heightPx: number
+}
+
+export type MockupPayload = Omit<AdminMockup, 'id'>
+
+export type DesignStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED'
+
+export interface AdminDesign {
+  id: number
+  name: string
+  fileUrl: string
+  thumbnailUrl: string
+  tags: string[]
+  premium: boolean
+  extraPrice: Money
+  status: DesignStatus
+  widthPx?: number
+  heightPx?: number
+  zoneIds: number[]
+  updatedAt: string
+}
+
+export type DesignPayload = Omit<AdminDesign, 'id' | 'extraPrice' | 'updatedAt'> & { extraPrice: number }
+
 const data = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data)
+
+export const studioAdminApi = {
+  garmentTypes: {
+    list: () => data(api.get<AdminGarmentType[]>('/admin/garment-types')),
+    create: (body: GarmentTypePayload) => data(api.post<AdminGarmentType>('/admin/garment-types', body)),
+    update: (id: number, body: GarmentTypePayload) => data(api.put<AdminGarmentType>(`/admin/garment-types/${id}`, body)),
+  },
+  zones: {
+    list: (garmentTypeId: number) => data(api.get<AdminZone[]>('/admin/print-zones', { params: { garmentTypeId } })),
+    create: (body: ZonePayload) => data(api.post<AdminZone>('/admin/print-zones', body)),
+    update: (id: number, body: ZonePayload) => data(api.put<AdminZone>(`/admin/print-zones/${id}`, body)),
+    remove: (id: number) => api.delete(`/admin/print-zones/${id}`),
+  },
+  mockups: {
+    list: (garmentTypeId: number) => data(api.get<AdminMockup[]>('/admin/mockups', { params: { garmentTypeId } })),
+    create: (body: MockupPayload) => data(api.post<AdminMockup>('/admin/mockups', body)),
+    update: (id: number, body: MockupPayload) => data(api.put<AdminMockup>(`/admin/mockups/${id}`, body)),
+    remove: (id: number) => api.delete(`/admin/mockups/${id}`),
+  },
+  designs: {
+    list: () => data(api.get<AdminDesign[]>('/admin/designs')),
+    create: (body: DesignPayload) => data(api.post<AdminDesign>('/admin/designs', body)),
+    update: (id: number, body: DesignPayload) => data(api.put<AdminDesign>(`/admin/designs/${id}`, body)),
+    remove: (id: number) => api.delete(`/admin/designs/${id}`),
+  },
+}
 
 /** Supprime les traductions vides pour ne pas stocker {"en": ""}. */
 export function cleanI18n(text: I18nText | undefined): I18nText | undefined {
@@ -201,7 +295,7 @@ export const adminApi = {
       data(api.delete<AdminProduct>(`/admin/products/${id}/media/${mediaId}`)),
   },
 
-  upload: (file: File, folder: 'PRODUCTS' | 'COLLECTIONS' | 'CONTENT') => {
+  upload: (file: File, folder: 'PRODUCTS' | 'COLLECTIONS' | 'CONTENT' | 'DESIGNS' | 'MOCKUPS') => {
     const form = new FormData()
     form.append('file', file)
     return data(api.post<Upload>('/admin/media', form, { params: { folder }, timeout: 60_000 }))

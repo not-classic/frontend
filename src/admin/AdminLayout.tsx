@@ -8,6 +8,8 @@ const NAV = [
   { to: '/admin/products', label: 'Produits' },
   { to: '/admin/collections', label: 'Collections' },
   { to: '/admin/categories', label: 'Catégories' },
+  { to: '/admin/studio/garments', label: 'Studio — vêtements' },
+  { to: '/admin/studio/designs', label: 'Studio — designs' },
   { to: '/admin/settings', label: 'Paramètres' },
 ]
 
