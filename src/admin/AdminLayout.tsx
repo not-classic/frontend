@@ -6,12 +6,15 @@ import { useAuthStore } from '@/stores/authStore'
 
 const NAV = [
   { to: '/admin/dashboard', label: 'Tableau de bord' },
+  { to: '/admin/orders', label: 'Commandes' },
   { to: '/admin/products', label: 'Produits' },
   { to: '/admin/collections', label: 'Collections' },
   { to: '/admin/categories', label: 'Catégories' },
   { to: '/admin/studio/garments', label: 'Studio — vêtements' },
   { to: '/admin/studio/designs', label: 'Studio — designs' },
   { to: '/admin/events', label: 'Événements' },
+  { to: '/admin/promo-codes', label: 'Codes promo' },
+  { to: '/admin/shipping', label: 'Livraison' },
   { to: '/admin/settings', label: 'Paramètres' },
 ]
 
