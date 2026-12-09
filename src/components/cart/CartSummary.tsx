@@ -1,14 +1,13 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { Price } from '@/components/shop/Price'
-import { cartSubtotal, useCartStore } from '@/stores/cartStore'
+import { cartSubtotal, useCartDrawer, useCartStore } from '@/stores/cartStore'
 
-/**
- * Sous-total et passage à la commande. Le paiement (checkout, livraison, Mobile Money / carte) arrive au Sprint 3 :
- * le bouton est présent mais indique clairement qu'il n'est pas encore ouvert.
- */
+/** Sous-total indicatif et passage au checkout (le serveur y recalcule prix, livraison et remises). */
 export function CartSummary() {
   const { t } = useTranslation()
   const lines = useCartStore((s) => s.lines)
+  const closeCart = useCartDrawer((s) => s.closeCart)
   const subtotal = cartSubtotal(lines)
   const count = lines.reduce((n, l) => n + l.quantity, 0)
   if (!subtotal) return null
@@ -19,10 +18,10 @@ export function CartSummary() {
         <Price money={subtotal} className="text-2xl" />
       </div>
       <p className="text-xs text-mute">{t('cart.shippingNote')}</p>
-      <button type="button" disabled className="btn-signal w-full cursor-not-allowed opacity-60" aria-describedby="checkout-soon">
+      <Link to="/checkout" onClick={closeCart} className="btn-signal w-full">
         {t('cart.checkout')}
-      </button>
-      <p id="checkout-soon" className="text-center text-xs text-mute">{t('cart.checkoutSoon')}</p>
+      </Link>
+      <p className="text-center text-xs text-mute">{t('cart.paymentNote')}</p>
     </div>
   )
 }

@@ -28,7 +28,7 @@ export default function EventPage() {
     return (
       <div className="mx-auto max-w-screen-2xl px-5 pb-32 pt-32 md:px-10 md:pt-44 text-center">
         <p className="text-mute">{notFound ? t('events.notFound') : t('common.error')}</p>
-        <Link to="/events" className="btn-outline mt-8 inline-flex">
+        <Link to="/events" className="btn-ghost mt-8">
           OUR EVENTS
         </Link>
       </div>

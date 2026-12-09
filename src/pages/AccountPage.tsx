@@ -6,6 +6,7 @@ import { SocialButtons } from '@/components/auth/SocialButtons'
 import { SplitText } from '@/components/motion/SplitText'
 import { Price } from '@/components/shop/Price'
 import { accountApi } from '@/lib/api/account'
+import { useMyOrders } from '@/lib/api/checkout'
 import { restoreSession, toProblem } from '@/lib/api/client'
 import type { AuthResponse } from '@/lib/api/types'
 import { useAuthStore } from '@/stores/authStore'
@@ -141,6 +142,8 @@ function Profile() {
         </button>
       </div>
 
+      <MyOrders />
+
       <section className="mt-24" aria-labelledby="my-creations">
         <h2 id="my-creations" className="text-4xl md:text-6xl">{t('account.myCreations')}</h2>
         {creations.data && creations.data.length === 0 && (
@@ -166,5 +169,38 @@ function Profile() {
         </ul>
       </section>
     </div>
+  )
+}
+
+function MyOrders() {
+  const { t, i18n } = useTranslation()
+  const orders = useMyOrders(true)
+  return (
+    <section className="mt-24" aria-labelledby="my-orders">
+      <h2 id="my-orders" className="text-4xl md:text-6xl">{t('order.mine')}</h2>
+      {orders.data && orders.data.length === 0 && <p className="mt-6 text-mute">{t('order.none')}</p>}
+      <ul className="mt-8 divide-y divide-ink-line border-y border-ink-line">
+        {orders.data?.map((o) => (
+          <li key={o.number}>
+            <Link to={`/commande/${o.number}`} className="group flex items-center gap-5 py-5">
+              <div className="h-16 w-14 shrink-0 overflow-hidden bg-ink-soft">
+                {o.firstItemImageUrl && <img src={o.firstItemImageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold group-hover:text-signal">{o.number}</p>
+                <p className="text-xs text-mute">
+                  {new Date(o.createdAt).toLocaleDateString(i18n.resolvedLanguage === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'long' })} ·{' '}
+                  {t('cart.items', { count: o.itemCount })}
+                </p>
+              </div>
+              <span className={`label text-[0.65rem] ${o.status === 'ANNULEE' ? 'text-mute' : o.status === 'EN_ATTENTE_PAIEMENT' ? 'text-signal' : 'text-paper'}`}>
+                {t(`order.status.${o.status}`)}
+              </span>
+              <Price money={o.total} className="w-28 text-right text-sm" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

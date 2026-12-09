@@ -21,9 +21,13 @@ export const router = createBrowserRouter([
       { path: 'events', lazy: page(() => import('@/pages/EventsPage')) },
       { path: 'events/:slug', lazy: page(() => import('@/pages/EventPage')) },
       { path: 'panier', lazy: page(() => import('@/pages/CartPage')) },
+      { path: 'checkout', lazy: page(() => import('@/pages/CheckoutPage')) },
+      { path: 'commande/:number', lazy: page(() => import('@/pages/OrderPage')) },
       { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
     ],
   },
+  // Page de paiement du prestataire simulé (dev) : hors du layout du site, comme une page externe
+  { path: 'paiement/simulateur/:reference', lazy: page(() => import('@/pages/FakePaymentPage')) },
   // Back-office : bundle séparé, jamais chargé par les visiteurs de la boutique
   { path: 'admin/login', lazy: page(() => import('@/admin/AdminLoginPage')) },
   {
