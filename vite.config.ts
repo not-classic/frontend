@@ -14,8 +14,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // En dev, l'API Spring Boot tourne sur :8080 ; même origine côté navigateur
-      '/api': 'http://localhost:8080',
+      // En dev, l'API Spring Boot tourne sur :8080 (surchargeable : VITE_API_PROXY=http://localhost:8081)
+      '/api': process.env.VITE_API_PROXY ?? 'http://localhost:8080',
     },
   },
   build: {

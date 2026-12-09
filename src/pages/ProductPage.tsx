@@ -78,6 +78,7 @@ function ProductView({ product }: { product: ProductDetail }) {
   const addToCart = () => {
     if (!selected || !selected.available || !color || !size) return
     add({
+      key: `v:${selected.id}`,
       variantId: selected.id,
       productSlug: product.slug,
       name: product.name,
