@@ -232,7 +232,22 @@ export type DesignPayload = Omit<AdminDesign, 'id' | 'extraPrice' | 'updatedAt'>
 
 const data = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data)
 
+export interface GarmentModel3d {
+  garmentTypeId: number
+  modelUrl: string
+  fabricMaterial?: string
+  decal: { front: { position: number[]; scale: number[] }; back: { position: number[]; scale: number[] } }
+  cameraDistance: number
+}
+
 export const studioAdminApi = {
+  models: {
+    get: (garmentTypeId: number) =>
+      api.get<GarmentModel3d | ''>(`/admin/garment-models/${garmentTypeId}`).then((r) => (r.status === 204 || !r.data ? null : r.data)),
+    put: (garmentTypeId: number, body: Omit<GarmentModel3d, 'garmentTypeId'>) =>
+      data(api.put<GarmentModel3d>(`/admin/garment-models/${garmentTypeId}`, body)),
+    remove: (garmentTypeId: number) => api.delete(`/admin/garment-models/${garmentTypeId}`),
+  },
   garmentTypes: {
     list: () => data(api.get<AdminGarmentType[]>('/admin/garment-types')),
     create: (body: GarmentTypePayload) => data(api.post<AdminGarmentType>('/admin/garment-types', body)),
@@ -295,7 +310,7 @@ export const adminApi = {
       data(api.delete<AdminProduct>(`/admin/products/${id}/media/${mediaId}`)),
   },
 
-  upload: (file: File, folder: 'PRODUCTS' | 'COLLECTIONS' | 'CONTENT' | 'DESIGNS' | 'MOCKUPS') => {
+  upload: (file: File, folder: 'PRODUCTS' | 'COLLECTIONS' | 'CONTENT' | 'DESIGNS' | 'MOCKUPS' | 'MODELS') => {
     const form = new FormData()
     form.append('file', file)
     return data(api.post<Upload>('/admin/media', form, { params: { folder }, timeout: 60_000 }))

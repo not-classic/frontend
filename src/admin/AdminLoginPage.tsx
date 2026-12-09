@@ -22,7 +22,7 @@ export default function AdminLoginPage() {
       }
       setSession(auth)
       const from = (location.state as { from?: string } | null)?.from
-      navigate(from && from.startsWith('/admin') ? from : '/admin/products', { replace: true })
+      navigate(from && from.startsWith('/admin') ? from : '/admin/dashboard', { replace: true })
     },
   })
 

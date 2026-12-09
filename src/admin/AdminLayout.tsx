@@ -5,6 +5,7 @@ import { restoreSession } from '@/lib/api/client'
 import { useAuthStore } from '@/stores/authStore'
 
 const NAV = [
+  { to: '/admin/dashboard', label: 'Tableau de bord' },
   { to: '/admin/products', label: 'Produits' },
   { to: '/admin/collections', label: 'Collections' },
   { to: '/admin/categories', label: 'Catégories' },

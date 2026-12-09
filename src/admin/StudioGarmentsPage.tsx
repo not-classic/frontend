@@ -46,6 +46,7 @@ export default function StudioGarmentsPage() {
         <div key={selected.id} className="space-y-6">
           <GarmentForm type={selected} refs={refs.data} />
           <MockupsSection type={selected} />
+          <Model3dSection type={selected} />
           <ZonesSection type={selected} />
         </div>
       )}
@@ -338,6 +339,88 @@ function ZoneEditor({ zone, onChange, onSave, onCancel, saving }: {
       <div className="flex gap-2">
         <Button onClick={onSave} disabled={saving || !zone.code || !zone.name.fr || outside}>Enregistrer la zone</Button>
         <Button variant="ghost" onClick={onCancel}>Annuler</Button>
+      </div>
+    </div>
+  )
+}
+
+const DEFAULT_DECAL = {
+  front: { position: [0, 0, 0.25], scale: [1, 1.2, 0.5] },
+  back: { position: [0, 0, -0.25], scale: [1, 1.2, 0.5] },
+}
+
+/** Modèle 3D (GLB) du vêtement pour la vue rotative du Studio ; sans modèle, un mannequin procédural s'affiche. */
+function Model3dSection({ type }: { type: AdminGarmentType }) {
+  const qc = useQueryClient()
+  const model = useQuery({ queryKey: ['admin', 'model3d', type.id], queryFn: () => studioAdminApi.models.get(type.id) })
+  return (
+    <Section title="Modèle 3D (vue rotative)">
+      {model.isPending ? <p className="text-xs text-mute">Chargement…</p> : (
+        <Model3dForm key={model.data?.modelUrl ?? 'none'} type={type} initial={model.data ?? null}
+          onSaved={() => void qc.invalidateQueries({ queryKey: ['admin', 'model3d', type.id] })} />
+      )}
+    </Section>
+  )
+}
+
+function Model3dForm({ type, initial, onSaved }: { type: AdminGarmentType; initial: { modelUrl: string; fabricMaterial?: string; decal: object; cameraDistance: number } | null; onSaved: () => void }) {
+  const [form, setForm] = useState({
+    modelUrl: initial?.modelUrl ?? '',
+    fabricMaterial: initial?.fabricMaterial ?? '',
+    decal: JSON.stringify(initial?.decal ?? DEFAULT_DECAL, null, 2),
+    cameraDistance: initial?.cameraDistance ?? 2.6,
+  })
+  const [jsonError, setJsonError] = useState<string | null>(null)
+  const upload = useMutation({ mutationFn: (file: File) => adminApi.upload(file, 'MODELS'), onSuccess: (u) => setForm((f) => ({ ...f, modelUrl: u.url })) })
+  const save = useMutation({
+    mutationFn: () => studioAdminApi.models.put(type.id, {
+      modelUrl: form.modelUrl, fabricMaterial: form.fabricMaterial || undefined,
+      decal: JSON.parse(form.decal), cameraDistance: form.cameraDistance,
+    }),
+    onSuccess: onSaved,
+  })
+  const remove = useMutation({ mutationFn: () => studioAdminApi.models.remove(type.id), onSuccess: onSaved })
+  const submit = () => {
+    try {
+      JSON.parse(form.decal)
+      setJsonError(null)
+      save.mutate()
+    } catch {
+      setJsonError('Projection : JSON invalide.')
+    }
+  }
+  return (
+    <div className="space-y-4">
+      <p className="text-xs text-mute">
+        Format GLB (glTF binaire, 25 Mo max). Le modèle doit être centré sur l'origine, face vers +Z, hauteur ≈ 1,2 unité
+        (repère du mockup 2D). Le matériau nommé ci-dessous est teinté par la couleur choisie ; les designs sont projetés via les
+        boîtes « front » et « back » (position et taille en unités du modèle).
+      </p>
+      {initial ? <p className="text-xs text-emerald-400">Modèle importé — le Studio l'utilise.</p> : <p className="text-xs text-mute">Aucun modèle : le Studio affiche le mannequin procédural.</p>}
+      <ProblemBanner problem={upload.error ?? save.error ?? remove.error} />
+      <div className="grid gap-4 md:grid-cols-[1fr_auto]">
+        <Field label="Fichier GLB (URL)"><TextInput value={form.modelUrl} onChange={(e) => setForm({ ...form, modelUrl: e.target.value })} /></Field>
+        <label className="flex h-10 cursor-pointer items-center self-end border border-ink-line px-3 text-xs uppercase hover:border-paper">
+          {upload.isPending ? 'Envoi…' : 'Téléverser un GLB'}
+          <input type="file" accept=".glb,model/gltf-binary" className="sr-only" onChange={(e) => e.target.files?.[0] && upload.mutate(e.target.files[0])} />
+        </label>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Field label="Matériau du tissu (nom dans le GLB)" hint="Vide = tous les matériaux sont teintés.">
+          <TextInput value={form.fabricMaterial} onChange={(e) => setForm({ ...form, fabricMaterial: e.target.value })} />
+        </Field>
+        <Field label="Distance de la caméra">
+          <TextInput type="number" min={0.5} max={50} step={0.1} value={form.cameraDistance} onChange={(e) => setForm({ ...form, cameraDistance: Number(e.target.value) })} />
+        </Field>
+      </div>
+      <Field label="Projection des designs (JSON)">
+        <textarea value={form.decal} onChange={(e) => setForm({ ...form, decal: e.target.value })} rows={8}
+          className="w-full border border-ink-line bg-ink-soft p-3 font-mono text-xs text-paper outline-none focus:border-paper" />
+      </Field>
+      {jsonError && <p className="text-xs text-signal">{jsonError}</p>}
+      <div className="flex gap-2">
+        <Button onClick={submit} disabled={!form.modelUrl || save.isPending}>Enregistrer le modèle</Button>
+        {initial && <Button variant="danger" onClick={() => window.confirm('Retirer le modèle 3D ? Le mannequin procédural sera utilisé.') && remove.mutate()}>Retirer</Button>}
       </div>
     </div>
   )
