@@ -6,7 +6,9 @@ import type { Design, Mockup, StudioConfig, View, Zone } from '@/lib/api/studio'
 import { clampPlacement, containedSize, designAspect, zoneAspect } from './geometry'
 import type { EditablePlacement } from './studioStore'
 
-export const STUDIO_BACKDROP = '#d6d5d1'
+import { STUDIO_BACKDROP } from './constants'
+
+export { STUDIO_BACKDROP }
 
 export interface SceneProps {
   config: StudioConfig
@@ -21,6 +23,8 @@ export interface SceneProps {
   zoom?: number
   pan?: { x: number; y: number }
   interactive?: boolean
+  /** Designs seuls sur fond transparent (texture projetée sur le modèle 3D). */
+  designsOnly?: boolean
   selectedZone?: string
   onSelectZone?: (code: string) => void
   onMove?: (zoneCode: string, offsetX: number, offsetY: number) => void
@@ -32,7 +36,7 @@ export interface SceneProps {
  * le Stage est mis à l'échelle pour l'affichage, ce qui rend l'export indépendant de la taille d'écran.
  */
 export const StudioScene = forwardRef<Konva.Stage, SceneProps>(function StudioScene(props, ref) {
-  const { config, mockup, view, colorHex, placements, designsById, images, width, zoom = 1, pan, interactive = false } = props
+  const { config, mockup, view, colorHex, placements, designsById, images, width, zoom = 1, pan, interactive = false, designsOnly = false } = props
   const W = mockup.widthPx
   const H = mockup.heightPx
   const fit = width / W
@@ -60,13 +64,15 @@ export const StudioScene = forwardRef<Konva.Stage, SceneProps>(function StudioSc
         if (e.target === e.target.getStage()) props.onPan?.({ x: e.target.x(), y: e.target.y() })
       }}
     >
-      <Layer listening={false}>
-        <Rect width={W} height={H} fill={STUDIO_BACKDROP} />
-        {base && <KImage image={base} width={W} height={H} />}
-      </Layer>
+      {!designsOnly && (
+        <Layer listening={false}>
+          <Rect width={W} height={H} fill={STUDIO_BACKDROP} />
+          {base && <KImage image={base} width={W} height={H} />}
+        </Layer>
+      )}
 
       <Layer>
-        {mask && <Rect width={W} height={H} fill={colorHex} listening={false} />}
+        {mask && !designsOnly && <Rect width={W} height={H} fill={colorHex} listening={false} />}
         {interactive &&
           zones.map((z) => (
             // Cible de clic transparente sous les designs
@@ -101,8 +107,8 @@ export const StudioScene = forwardRef<Konva.Stage, SceneProps>(function StudioSc
             />
           )
         })}
-        {mask && <KImage image={mask} width={W} height={H} globalCompositeOperation="destination-in" listening={false} />}
-        {shadow && <KImage image={shadow} width={W} height={H} globalCompositeOperation="multiply" listening={false} />}
+        {mask && !designsOnly && <KImage image={mask} width={W} height={H} globalCompositeOperation="destination-in" listening={false} />}
+        {shadow && !designsOnly && <KImage image={shadow} width={W} height={H} globalCompositeOperation="multiply" listening={false} />}
       </Layer>
 
       {interactive && (

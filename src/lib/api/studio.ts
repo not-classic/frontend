@@ -56,6 +56,13 @@ export interface StudioConfig {
   mockups: Mockup[]
   zones: Zone[]
   sizeGuide?: { measurements: Record<string, unknown>; note?: string }
+  /** Modèle 3D importé (absent : modèle procédural de démonstration). */
+  model3d?: {
+    modelUrl: string
+    fabricMaterial?: string
+    decal: { front: { position: number[]; scale: number[] }; back: { position: number[]; scale: number[] } }
+    cameraDistance: number
+  }
 }
 
 export interface Design {

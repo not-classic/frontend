@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type Konva from 'konva'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { Price } from '@/components/shop/Price'
@@ -17,6 +17,7 @@ import {
 } from '@/lib/api/studio'
 import { useCartStore } from '@/stores/cartStore'
 import { clampPlacement, designAspect, zoneAspect } from '@/studio/geometry'
+import { DesignTextures, type Textures } from '@/studio/DesignTextures'
 import { PreviewExporter } from '@/studio/PreviewExporter'
 import { DesignLibrary, GarmentPicker, PlacementControls, Segmented, ZoneList } from '@/studio/StudioControls'
 import { StudioScene, STUDIO_BACKDROP } from '@/studio/StudioScene'
@@ -24,6 +25,9 @@ import { ZOOM_MAX, ZOOM_MIN, useStudioStore, type EditablePlacement } from '@/st
 import { useImages } from '@/studio/useImages'
 
 const NUDGE = 0.01
+
+// Three.js (~150 Ko gzip) n'est téléchargé qu'au passage en vue 3D
+const Studio3D = lazy(() => import('@/studio/Studio3D'))
 
 function useDebounced<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value)
@@ -122,6 +126,7 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
   const [width, setWidth] = useState(480)
   const [pan, setPan] = useState<{ x: number; y: number } | undefined>()
   const [action, setAction] = useState<'cart' | 'save' | null>(null)
+  const [textures, setTextures] = useState<Textures | null>(null)
   const [feedback, setFeedback] = useState<{ kind: 'ok' | 'error'; text: string; shareUrl?: string } | null>(null)
 
   const mockupFor = (view: 'FRONT' | 'BACK') =>
@@ -254,6 +259,12 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
       <section className="lg:sticky lg:top-24 lg:self-start">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <Segmented
+            label="Mode"
+            value={store.mode}
+            options={[{ value: '2d', label: t('studio.view2d') }, { value: '3d', label: t('studio.view3d') }]}
+            onChange={(v) => store.setMode(v as '2d' | '3d')}
+          />
+          {store.mode === '2d' && <Segmented
             label={t('studio.view')}
             value={store.view}
             options={[{ value: 'FRONT', label: t('studio.front') }, { value: 'BACK', label: t('studio.back') }]}
@@ -261,12 +272,12 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
               store.setView(v as 'FRONT' | 'BACK')
               setPan(undefined)
             }}
-          />
-          <div className="flex items-center gap-2" role="group" aria-label="Zoom">
+          />}
+          {store.mode === '2d' && <div className="flex items-center gap-2" role="group" aria-label="Zoom">
             <button type="button" className="label h-9 w-9 border border-ink-line hover:border-paper disabled:opacity-30" aria-label={t('studio.zoomOut')} disabled={store.zoom <= ZOOM_MIN} onClick={() => { store.setZoom(store.zoom - 0.5); setPan(undefined) }}>−</button>
             <span className="label w-12 text-center tabular-nums text-mute">{Math.round(store.zoom * 100)}%</span>
             <button type="button" className="label h-9 w-9 border border-ink-line hover:border-paper disabled:opacity-30" aria-label={t('studio.zoomIn')} disabled={store.zoom >= ZOOM_MAX} onClick={() => { store.setZoom(store.zoom + 0.5); setPan(undefined) }}>+</button>
-          </div>
+          </div>}
         </div>
         <div
           ref={containerRef}
@@ -277,7 +288,21 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
           className="relative w-full max-w-[640px] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-signal"
           style={{ backgroundColor: STUDIO_BACKDROP }}
         >
-          {mockup && color && ready ? (
+          {store.mode === '3d' && color ? (
+            // data-lenis-prevent : la molette fait tourner / zoomer le modèle au lieu de faire défiler la page
+            <div className="aspect-[5/6] w-full" data-lenis-prevent>
+              <Suspense fallback={<div className="label flex h-full items-center justify-center text-ink/60">{t('studio.loading3d')}</div>}>
+                <Studio3D
+                  garmentCode={config.code}
+                  colorHex={color.hex}
+                  mannequin={store.mannequin}
+                  textures={textures}
+                  model3d={config.model3d}
+                  fallback={<p className="p-6 text-sm text-ink">{t('studio.unsupported3d')}</p>}
+                />
+              </Suspense>
+            </div>
+          ) : mockup && color && ready ? (
             <StudioScene
               ref={stageRef}
               config={config}
@@ -300,7 +325,8 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
             <div className="aspect-[5/6] w-full animate-pulse" />
           )}
         </div>
-        <p className="mt-3 text-xs text-mute">{t('studio.placeHint')}</p>
+        <p className="mt-3 text-xs text-mute">{store.mode === '3d' ? t('studio.view3dHint') : t('studio.placeHint')}</p>
+        {store.mode === '3d' && !config.model3d && <p className="mt-1 text-xs text-mute/70">{t('studio.model3dPlaceholder')}</p>}
       </section>
 
       {/* Commandes : tout le parcours est faisable au clavier, sans le canvas */}
@@ -429,6 +455,17 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
         </div>
       </section>
 
+      {store.mode === '3d' && front && back && ready && (
+        <DesignTextures
+          config={config}
+          front={front}
+          back={back}
+          placements={store.placements}
+          designsById={designsById}
+          images={images}
+          onTextures={setTextures}
+        />
+      )}
       {action && front && back && color && ready && (
         <PreviewExporter
           front={front}

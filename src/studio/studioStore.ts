@@ -10,6 +10,8 @@ interface StudioState {
   colorId?: number
   sizeId?: number
   view: View
+  /** Rendu 2D (édition précise) ou 3D (rotation) ; conservé quand on change de vêtement. */
+  mode: '2d' | '3d'
   zoom: number
   placements: Record<string, EditablePlacement>
   selectedZone?: string
@@ -20,6 +22,7 @@ interface StudioState {
   setColor: (id: number) => void
   setSize: (id: number | undefined) => void
   setView: (v: View) => void
+  setMode: (m: '2d' | '3d') => void
   setZoom: (z: number) => void
   selectZone: (code: string | undefined) => void
   setTag: (tag: string | undefined) => void
@@ -35,6 +38,7 @@ export const ZOOM_MAX = 2.5
 export const useStudioStore = create<StudioState>()((set) => ({
   mannequin: 'MALE',
   view: 'FRONT',
+  mode: '2d',
   zoom: 1,
   placements: {},
 
@@ -45,6 +49,7 @@ export const useStudioStore = create<StudioState>()((set) => ({
   setColor: (colorId) => set({ colorId }),
   setSize: (sizeId) => set({ sizeId }),
   setView: (view) => set((s) => ({ view, selectedZone: s.view === view ? s.selectedZone : undefined })),
+  setMode: (mode) => set({ mode }),
   setZoom: (zoom) => set({ zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(zoom * 4) / 4)) }),
   selectZone: (selectedZone) => set({ selectedZone }),
   setTag: (activeTag) => set({ activeTag }),
