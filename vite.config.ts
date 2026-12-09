@@ -13,6 +13,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Tunnel HTTPS ngrok (tests FedaPay : widget, retour client, webhooks) : Vite refuse sinon les hôtes inconnus
+    allowedHosts: ['.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app', '.ngrok.io'],
     proxy: {
       // En dev, l'API Spring Boot tourne sur :8080 (surchargeable : VITE_API_PROXY=http://localhost:8081)
       '/api': process.env.VITE_API_PROXY ?? 'http://localhost:8080',
