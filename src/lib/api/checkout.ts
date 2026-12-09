@@ -93,6 +93,10 @@ export interface StartedPayment {
   status: string
   paymentUrl?: string
   orderStatus: OrderStatus
+  /** fake | fedapay | cod… */
+  provider?: string
+  /** Identifiant de la transaction chez le prestataire (FedaPay : id numérique, ouvert dans le widget). */
+  providerReference?: string
 }
 
 export interface PaymentState {

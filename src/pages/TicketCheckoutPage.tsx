@@ -9,6 +9,8 @@ import { toProblem } from '@/lib/api/client'
 import type { ProblemDetail } from '@/lib/api/types'
 import { useAuthStore } from '@/stores/authStore'
 import { lineGroup, useCartStore } from '@/stores/cartStore'
+import { SecuredBy } from '@/components/checkout/PaymentBadge'
+import { continuePayment } from '@/lib/fedapay'
 import { Choice, Input, PaymentLogo, Step, Summary } from './CheckoutPage'
 
 const COUNTRIES = ['BF', 'CI', 'ML', 'SN', 'NE', 'TG', 'BJ', 'GN', 'GH', 'FR', 'BE', 'CH', 'DE', 'IT', 'ES', 'GB', 'CA', 'US', 'MA']
@@ -69,13 +71,7 @@ export default function TicketCheckoutPage() {
     },
     onSuccess: ({ order, payment }) => {
       clearGroup('tickets')
-      if (payment.paymentUrl) {
-        const url = new URL(payment.paymentUrl, window.location.origin)
-        if (url.origin === window.location.origin) navigate(url.pathname)
-        else window.location.assign(url.toString())
-      } else {
-        navigate(`/commande/${order.number}`)
-      }
+      void continuePayment(payment, order.number, navigate, lang)
     },
     onError: (e) => {
       setError(toProblem(e))
@@ -143,6 +139,7 @@ export default function TicketCheckoutPage() {
                 </Choice>
               ))}
             </div>
+            {q?.paymentMethods.some((m) => m === 'ORANGE_MONEY' || m === 'MOOV_MONEY' || m === 'WAVE') && <SecuredBy />}
           </Step>
         </div>
 

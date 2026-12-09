@@ -8,6 +8,7 @@ import { Price } from '@/components/shop/Price'
 import { TicketCard } from '@/components/events/TicketCard'
 import { checkoutApi, PLACED, type OrderDetail, type PaymentMethod, type Ticket } from '@/lib/api/checkout'
 import { toProblem } from '@/lib/api/client'
+import { continuePayment } from '@/lib/fedapay'
 
 const STUDIO_BACKDROP = '#d6d5d1'
 
@@ -157,7 +158,7 @@ function TicketsReady({ email, tickets, loading }: { email?: string; tickets?: T
 }
 
 function Retry({ number, methods, onRetried }: { number: string; methods: PaymentMethod[]; onRetried: () => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const [method, setMethod] = useState<PaymentMethod | undefined>()
   const chosen = method ?? methods[0]
@@ -165,11 +166,7 @@ function Retry({ number, methods, onRetried }: { number: string; methods: Paymen
     mutationFn: () => checkoutApi.pay(number, chosen!),
     onSuccess: (p) => {
       onRetried()
-      if (p.paymentUrl) {
-        const url = new URL(p.paymentUrl, window.location.origin)
-        if (url.origin === window.location.origin) navigate(url.pathname)
-        else window.location.assign(url.toString())
-      }
+      if (p.paymentUrl || p.provider === 'fedapay') void continuePayment(p, number, navigate, i18n.resolvedLanguage ?? 'fr')
     },
   })
   return (

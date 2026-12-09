@@ -8,6 +8,8 @@ import { checkoutApi, orderTokens, toLineRequests, type PaymentMethod, type Quot
 import { toProblem } from '@/lib/api/client'
 import type { ProblemDetail } from '@/lib/api/types'
 import { useAuthStore } from '@/stores/authStore'
+import { PaymentBadge, SecuredBy } from '@/components/checkout/PaymentBadge'
+import { continuePayment } from '@/lib/fedapay'
 import { lineGroup, useCartStore } from '@/stores/cartStore'
 
 /** Pays proposés : Burkina Faso et UEMOA d'abord (F CFA), puis l'international (euros). */
@@ -97,14 +99,7 @@ export default function CheckoutPage() {
     },
     onSuccess: ({ order, payment }) => {
       clearCart('items')
-      if (payment.paymentUrl) {
-        const url = new URL(payment.paymentUrl, window.location.origin)
-        // Prestataire simulé : page du site ; vrai prestataire : page hébergée externe
-        if (url.origin === window.location.origin) navigate(url.pathname)
-        else window.location.assign(url.toString())
-      } else {
-        navigate(`/commande/${order.number}`)
-      }
+      void continuePayment(payment, order.number, navigate, lang)
     },
     onError: (e) => {
       setError(toProblem(e))
@@ -203,6 +198,7 @@ export default function CheckoutPage() {
                 </Choice>
               ))}
             </div>
+            {q?.paymentMethods.some((m) => m === 'ORANGE_MONEY' || m === 'MOOV_MONEY' || m === 'WAVE') && <SecuredBy />}
             <label className="mt-6 flex flex-col gap-2">
               <span className="label text-mute">{t('checkout.notes')}</span>
               <textarea
@@ -300,21 +296,9 @@ export function Choice({ checked, onSelect, name, children }: { checked: boolean
   )
 }
 
-/** Pastilles de marque des moyens de paiement (couleurs des opérateurs, sans reproduire leurs logos). */
+/** Identité visuelle du moyen de paiement (logo officiel déposé dans public/payment/, sinon badge dessiné). */
 export function PaymentLogo({ method }: { method: PaymentMethod }) {
-  const styles: Record<PaymentMethod, { bg: string; fg: string; text: string }> = {
-    ORANGE_MONEY: { bg: '#ff7900', fg: '#000', text: 'OM' },
-    MOOV_MONEY: { bg: '#0067b1', fg: '#fff', text: 'MOOV' },
-    WAVE: { bg: '#1dc3f1', fg: '#0b1f3a', text: 'WAVE' },
-    CARD: { bg: '#f5f5f2', fg: '#111', text: 'CB' },
-    CASH_ON_DELIVERY: { bg: '#2a2a2a', fg: '#f5f5f2', text: 'CFA' },
-  }
-  const s = styles[method]
-  return (
-    <span aria-hidden className="flex h-9 w-14 shrink-0 items-center justify-center text-[0.65rem] font-black tracking-wider" style={{ backgroundColor: s.bg, color: s.fg }}>
-      {s.text}
-    </span>
-  )
+  return <PaymentBadge method={method} />
 }
 
 export function Summary({

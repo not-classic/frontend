@@ -290,7 +290,7 @@
       "MOOV_MONEY": "Confirm on your phone.",
       "CARD": "Visa, Mastercard — provider's secure page.",
       "CASH_ON_DELIVERY": "Cash or Mobile Money to the courier.",
-      "WAVE": "Confirm on your phone (via FedaPay)."
+      "WAVE": "Confirm on your phone."
     },
     "issues": {
       "SOLD_OUT": "Sold out — remove it from your cart.",
