@@ -1,7 +1,11 @@
 {
   "brand": {
     "slogan": "THINK DIFFERENT. WEAR DIFFERENT.",
-    "tagline": "NOT EVERYONE IS BUILT TO BE CLASSIC."
+    "tagline": "NOT EVERYONE IS BUILT TO BE CLASSIC.",
+    "think": "THINK DIFFERENT",
+    "wear": "WEAR DIFFERENT",
+    "join": "JOIN THE MINDSET",
+    "luxury": "LUXURY OUTFIT"
   },
   "nav": {
     "home": "HOME",
@@ -20,7 +24,10 @@
     "footer": "Footer",
     "signIn": "Sign in",
     "myAccount": "My account",
-    "events": "OUR EVENTS"
+    "events": "OUR EVENTS",
+    "switchTo": "Show the site in {{language}}",
+    "languageName": "English",
+    "homeLink": "NOT CLASSIC — Home"
   },
   "home": {
     "explore": "EXPLORE THE COLLECTION",
@@ -35,11 +42,47 @@
     "studioTitle": "Custom Studio",
     "studioBody": "Pick the piece, the colour, the design, the placement. Spin it around. No one else will wear the same.",
     "studioCta": "Create my piece",
-    "view": "VIEW"
+    "view": "VIEW",
+    "lookbookLeft": "Not",
+    "lookbookRight": "Classic",
+    "lookbookTitle": "The night is ours",
+    "lookbookBody": "Ouagadougou, after midnight. NOT CLASSIC hoodies go out when everyone else goes home.",
+    "lookbookCta": "See the collection",
+    "lookbookAlt": "Figure in a white NOT CLASSIC hoodie, at night in Ouagadougou",
+    "newIn": "New in",
+    "panels": {
+      "scarves": {
+        "title": "The scarves",
+        "body": "Mudcloth heritage, tied our way. Long, textured, impossible to ignore.",
+        "cta": "See the scarves",
+        "alt": "Two models wearing the ochre and red NOT CLASSIC scarves"
+      },
+      "caps": {
+        "title": "The caps",
+        "body": "Three truckers, three ways to say no. The ban, the monogram, the tag.",
+        "cta": "See the caps",
+        "alt": "The three NOT CLASSIC trucker caps"
+      },
+      "hoodies": {
+        "title": "Hoodies & jackets",
+        "body": "The monogram jacket, the red top-stitched hoodie, the white one with the logo on the back.",
+        "cta": "See the pieces",
+        "alt": "Three men wearing the beige jacket and the white and red NOT CLASSIC hoodies"
+      }
+    },
+    "mannequin": {
+      "step1": "Pick the piece",
+      "step1Body": "T-shirt, polo or hoodie. Men or women.",
+      "step2": "Change the colour",
+      "step2Body": "The fabric responds live, from every angle.",
+      "step3": "Place your design",
+      "step3Body": "Chest, heart, back, sleeves. Watch it turn before you wear it.",
+      "label": "3D mannequin wearing a NOT CLASSIC creation"
+    }
   },
   "shop": {
     "title": "Shop",
-    "intro": "T-shirts, polos, hoodies, jackets. Limited editions and special collections.",
+    "intro": "T-shirts, polos, hoodies, jackets, scarves, caps. Limited editions and special collections.",
     "all": "All",
     "limited": "Limited editions",
     "special": "Special collections",
@@ -90,7 +133,9 @@
     "next": "Next image",
     "notFound": "This piece does not exist, or no longer.",
     "backToShop": "Back to shop",
-    "measuresIn": "Measurements in {{unit}}"
+    "measuresIn": "Measurements in {{unit}}",
+    "oneSize": "One size",
+    "galleryPosition": "{{index}} of {{total}}"
   },
   "studio": {
     "title": "Custom Studio",
@@ -134,12 +179,28 @@
     "sharedNotFound": "This creation does not exist or is no longer available.",
     "unavailable": "The Custom Studio is not available yet.",
     "canvasLabel": "Preview of your creation ({{view}}). Use the controls alongside to edit it.",
-    "view2d": "2D",
-    "view3d": "3D",
-    "view3dHint": "Drag to rotate. Scroll or pinch to zoom.",
+    "view2d": "Flat",
+    "view3d": "3D mannequin",
+    "view3dHint": "Drag the background to turn the mannequin, drag the design to move it. Scroll or pinch to zoom.",
     "model3dPlaceholder": "Provisional 3D model — the final model is imported in the back-office.",
-    "loading3d": "Loading 3D…",
-    "unsupported3d": "3D is not available on this device."
+    "loading3d": "The mannequin is on its way…",
+    "unsupported3d": "3D is not available on this device.",
+    "mode": "Display",
+    "zoom": "Zoom",
+    "angle": "Angle",
+    "left": "Left",
+    "right": "Right",
+    "fullBody": "Full body",
+    "closeUp": "Close-up",
+    "autoRotate": "Auto-rotate",
+    "canvas3dLabel": "3D mannequin wearing your creation. Use the angle buttons to turn it and the controls beside it to edit.",
+    "tags": {
+      "logo": "logo",
+      "slogan": "slogan",
+      "typo": "type",
+      "symbole": "symbol",
+      "exclusif": "exclusive"
+    }
   },
   "mindset": {
     "title": "Our Mindset",
@@ -147,7 +208,20 @@
   },
   "contact": {
     "title": "Contact",
-    "intro": "A question, a collaboration, a special order? Write to us."
+    "intro": "A question, a collaboration, a special order? Write to us or drop by.",
+    "eyebrow": "Let's talk",
+    "name": "Your contact",
+    "where": "Where to find us",
+    "phone": "Phone",
+    "whatsapp": "Message on WhatsApp",
+    "call": "Call",
+    "email": "E-mail",
+    "follow": "Follow us",
+    "whatsappMessage": "Hello NOT CLASSIC, ",
+    "copy": "Copy the number",
+    "copied": "Number copied",
+    "imageAlt": "Lit NOT CLASSIC sign, at night in Ouagadougou",
+    "mapLink": "View on the map"
   },
   "footer": {
     "rights": "All rights reserved.",
@@ -158,7 +232,8 @@
     "loading": "Loading…",
     "error": "Something went wrong.",
     "retry": "Retry",
-    "close": "Close"
+    "close": "Close",
+    "loadingPercent": "Loading the site"
   },
   "notFound": {
     "title": "Page not found",
@@ -179,7 +254,6 @@
     "passwordHint": "At least 10 characters.",
     "continueWithApple": "Continue with Apple",
     "providerUnavailable": "{{provider}} sign-in is unavailable right now.",
-    "socialNotConfigured": "Google / Apple sign-in: set GOOGLE_CLIENT_ID and APPLE_CLIENT_ID (+ APPLE_REDIRECT_URI) on the API to show the buttons.",
     "welcomeBack": "Welcome back",
     "logout": "Sign out",
     "myCreations": "My creations",
@@ -205,12 +279,12 @@
     "empty": "Your cart is empty.",
     "emptyHint": "Explore the collection or build your own piece in the Custom Studio.",
     "ticket": "Ticket",
-    "paymentNote": "Orange Money, Moov Money, card or cash on delivery (Ouagadougou).",
+    "paymentNote": "Cash on delivery, anywhere in Burkina Faso.",
     "tickets_one": "{{count}} ticket",
     "tickets_other": "{{count}} tickets",
     "ticketsNote": "Personal tickets e-mailed with their QR code. Included items are collected on site.",
     "checkoutTickets": "Buy the tickets",
-    "ticketsPaymentNote": "Orange Money, Moov Money or card.",
+    "ticketsPaymentNote": "Pay by Orange Money or Moov Money transfer after booking.",
     "ticketsTitle": "Tickets",
     "itemsTitle": "Items",
     "separateNote": "Items and tickets are ordered separately: items are delivered, tickets are e-mailed."
@@ -242,7 +316,9 @@
     "remaining_one": "Only {{count}} ticket left",
     "remaining_other": "Only {{count}} tickets left",
     "chooseSize": "Choose your size",
-    "addTickets": "Add to cart"
+    "addTickets": "Add to cart",
+    "title": "Our events",
+    "daysLeft": "D-{{count}}"
   },
   "checkout": {
     "title": "Checkout",
@@ -352,14 +428,11 @@
     "finalizeTitle": "Almost done.",
     "finalizeBody": "Confirm your order: you will pay on delivery.",
     "finalizeTicketsBody": "Confirm your reservation to hold your seats.",
-    "cancelledTicketsBody": "The reservation was not paid in time: the seats were released. You can reserve again."
-  },
-  "fakePayment": {
-    "banner": "SIMULATED payment provider — development environment, no real money.",
-    "merchant": "NOT CLASSIC",
-    "approve": "Approve payment",
-    "decline": "Decline",
-    "back": "Back to the shop"
+    "cancelledTicketsBody": "The reservation was not paid in time: the seats were released. You can reserve again.",
+    "welcomeLine1": "You didn't just buy a shirt.",
+    "welcomeLine2": "You joined a mindset.",
+    "welcomeBody": "Welcome to NOT CLASSIC MINDSET. Think different. Wear different.",
+    "joinMindset": "JOIN NOT CLASSIC MINDSET"
   },
   "ticketCheckout": {
     "title": "Tickets",
@@ -397,5 +470,18 @@
     "deadline": "To be paid before {{date}}, otherwise the reservation is cancelled.",
     "reservationBadge": "Reservation",
     "reservedNote": "Reservation QR code: not valid at the entrance yet. It becomes valid as soon as your payment is validated."
+  },
+  "meta": {
+    "title": "NOT CLASSIC — Think different. Wear different.",
+    "description": "NOT CLASSIC, luxury outfits from Ouagadougou. T-shirts, hoodies, jackets, scarves, caps, limited editions and Custom Studio."
+  },
+  "errors": {
+    "network": "No connection. Check your network and try again.",
+    "http": "The service is temporarily unavailable. Try again in a moment.",
+    "unknown": "Something went wrong.",
+    "validation": "Some information is missing or invalid.",
+    "unauthorized": "Sign in to continue.",
+    "forbidden": "You do not have access to this page.",
+    "rate-limited": "Too many attempts. Wait a minute and try again."
   }
 }

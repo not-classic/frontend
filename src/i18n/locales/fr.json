@@ -1,13 +1,17 @@
 {
   "brand": {
-    "slogan": "THINK DIFFERENT. WEAR DIFFERENT.",
-    "tagline": "NOT EVERYONE IS BUILT TO BE CLASSIC."
+    "slogan": "PENSE AUTREMENT. PORTE AUTREMENT.",
+    "tagline": "TOUT LE MONDE N'EST PAS FAIT POUR ÊTRE CLASSIQUE.",
+    "think": "PENSE AUTREMENT",
+    "wear": "PORTE AUTREMENT",
+    "join": "REJOINS L'ÉTAT D'ESPRIT",
+    "luxury": "TENUES DE LUXE"
   },
   "nav": {
-    "home": "HOME",
-    "shop": "SHOP",
-    "studio": "CUSTOM STUDIO",
-    "mindset": "OUR MINDSET",
+    "home": "ACCUEIL",
+    "shop": "BOUTIQUE",
+    "studio": "STUDIO CRÉATION",
+    "mindset": "NOTRE MENTALITÉ",
     "contact": "CONTACT",
     "cart": "Panier",
     "cartCount": "Panier, {{count}} article(s)",
@@ -20,10 +24,13 @@
     "footer": "Pied de page",
     "signIn": "Connexion",
     "myAccount": "Mon compte",
-    "events": "OUR EVENTS"
+    "events": "NOS ÉVÉNEMENTS",
+    "switchTo": "Afficher le site en {{language}}",
+    "languageName": "français",
+    "homeLink": "NOT CLASSIC — Accueil"
   },
   "home": {
-    "explore": "EXPLORE THE COLLECTION",
+    "explore": "EXPLORER LA COLLECTION",
     "latestCollections": "Dernières collections",
     "exclusives": "Pièces exclusives",
     "exclusivesIntro": "Peu d'exemplaires. Pas de réédition.",
@@ -32,14 +39,50 @@
     "seeAll": "Tout voir",
     "scroll": "Défiler",
     "edition": "Collection 2026 — Ouagadougou",
-    "studioTitle": "Custom Studio",
+    "studioTitle": "Studio Création",
     "studioBody": "Choisis la pièce, la couleur, le design, la zone. Fais-la tourner. Personne d'autre ne portera la même.",
     "studioCta": "Créer ma pièce",
-    "view": "VOIR"
+    "view": "VOIR",
+    "lookbookLeft": "Not",
+    "lookbookRight": "Classic",
+    "lookbookTitle": "La nuit nous appartient",
+    "lookbookBody": "Ouagadougou, après minuit. Les hoodies NOT CLASSIC sortent là où les autres rentrent.",
+    "lookbookCta": "Voir la collection",
+    "lookbookAlt": "Silhouette en hoodie blanc NOT CLASSIC, de nuit à Ouagadougou",
+    "newIn": "Nouveautés",
+    "panels": {
+      "scarves": {
+        "title": "Les foulards",
+        "body": "L'héritage du bogolan, noué à notre façon. Long, texturé, impossible à ignorer.",
+        "cta": "Voir les foulards",
+        "alt": "Deux modèles portent les foulards NOT CLASSIC ocre et rouge"
+      },
+      "caps": {
+        "title": "Les casquettes",
+        "body": "Trois trucker, trois façons de dire non. L'interdit, le monogramme, le tag.",
+        "cta": "Voir les casquettes",
+        "alt": "Les trois casquettes trucker NOT CLASSIC"
+      },
+      "hoodies": {
+        "title": "Hoodies & blousons",
+        "body": "Le blouson au monogramme, le hoodie rouge surpiqué, le blanc au logo dans le dos.",
+        "cta": "Voir les pièces",
+        "alt": "Trois hommes portent le blouson beige et les hoodies blanc et rouge NOT CLASSIC"
+      }
+    },
+    "mannequin": {
+      "step1": "Choisis la pièce",
+      "step1Body": "T-shirt, polo ou hoodie. Homme ou femme.",
+      "step2": "Change la couleur",
+      "step2Body": "Le tissu réagit en direct, sous tous les angles.",
+      "step3": "Pose ton design",
+      "step3Body": "Poitrine, cœur, dos, manches. Tu le vois tourner avant de le porter.",
+      "label": "Mannequin 3D portant une création NOT CLASSIC"
+    }
   },
   "shop": {
-    "title": "Shop",
-    "intro": "T-shirts, polos, hoodies, vestes. Éditions limitées et collections spéciales.",
+    "title": "Boutique",
+    "intro": "T-shirts, polos, hoodies, vestes, foulards, casquettes. Éditions limitées et collections spéciales.",
     "all": "Tout",
     "limited": "Éditions limitées",
     "special": "Collections spéciales",
@@ -75,7 +118,7 @@
     "lowStock_one": "Plus qu'{{count}} pièce",
     "lowStock_other": "Plus que {{count}} pièces",
     "inStock": "Disponible",
-    "addToCart": "ADD TO CART",
+    "addToCart": "AJOUTER AU PANIER",
     "added": "Ajouté au panier",
     "sizeGuide": "Guide des tailles",
     "description": "Description",
@@ -89,11 +132,13 @@
     "previous": "Image précédente",
     "next": "Image suivante",
     "notFound": "Cette pièce n'existe pas, ou plus.",
-    "backToShop": "Retour au shop",
-    "measuresIn": "Mesures en {{unit}}"
+    "backToShop": "Retour à la boutique",
+    "measuresIn": "Mesures en {{unit}}",
+    "oneSize": "Unique",
+    "galleryPosition": "{{index}} sur {{total}}"
   },
   "studio": {
-    "title": "Custom Studio",
+    "title": "Studio Création",
     "intro": "Compose ta pièce. Choisis le vêtement, la couleur, le design, la zone. Personne d'autre ne portera la même.",
     "garment": "Vêtement",
     "mannequin": "Mannequin",
@@ -121,7 +166,7 @@
     "price": "Prix",
     "base": "Base",
     "chooseSize": "Choisis ta taille",
-    "addToCart": "ADD TO CART",
+    "addToCart": "AJOUTER AU PANIER",
     "adding": "Préparation…",
     "added": "Ajouté au panier",
     "save": "Sauvegarder et partager",
@@ -132,22 +177,51 @@
     "emptyCanvas": "Ajoute au moins un design pour commander.",
     "loadingShared": "Chargement de la création partagée…",
     "sharedNotFound": "Cette création n'existe pas ou n'est plus disponible.",
-    "unavailable": "Le Custom Studio n'est pas encore disponible.",
+    "unavailable": "Le Studio Création n'est pas encore disponible.",
     "canvasLabel": "Aperçu de ta création ({{view}}). Utilise les commandes à côté pour la modifier.",
-    "view2d": "2D",
-    "view3d": "3D",
-    "view3dHint": "Fais glisser pour tourner. Molette ou pincement pour zoomer.",
+    "view2d": "À plat",
+    "view3d": "Mannequin 3D",
+    "view3dHint": "Fais glisser le fond pour faire tourner le mannequin, le design pour le déplacer. Molette ou pincement pour zoomer.",
     "model3dPlaceholder": "Modèle 3D provisoire — le modèle définitif s'importe en back-office.",
-    "loading3d": "Chargement de la 3D…",
-    "unsupported3d": "La 3D n'est pas disponible sur cet appareil."
+    "loading3d": "Le mannequin arrive…",
+    "unsupported3d": "La 3D n'est pas disponible sur cet appareil.",
+    "mode": "Affichage",
+    "zoom": "Zoom",
+    "angle": "Angle",
+    "left": "Gauche",
+    "right": "Droite",
+    "fullBody": "En pied",
+    "closeUp": "Gros plan",
+    "autoRotate": "Rotation automatique",
+    "canvas3dLabel": "Mannequin 3D portant ta création. Utilise les boutons d’angle pour le tourner et les commandes à côté pour la modifier.",
+    "tags": {
+      "logo": "logo",
+      "slogan": "slogan",
+      "typo": "typo",
+      "symbole": "symbole",
+      "exclusif": "exclusif"
+    }
   },
   "mindset": {
-    "title": "Our Mindset",
-    "intro": "Think different. Wear different."
+    "title": "Notre mentalité",
+    "intro": "Pense autrement. Porte autrement."
   },
   "contact": {
     "title": "Contact",
-    "intro": "Une question, une collaboration, une commande spéciale ? Écris-nous."
+    "intro": "Une question, une collaboration, une commande spéciale ? Écris-nous ou passe nous voir.",
+    "eyebrow": "Parlons-en",
+    "name": "Ton interlocuteur",
+    "where": "Où nous trouver",
+    "phone": "Téléphone",
+    "whatsapp": "Écrire sur WhatsApp",
+    "call": "Appeler",
+    "email": "E-mail",
+    "follow": "Suis-nous",
+    "whatsappMessage": "Bonjour NOT CLASSIC, ",
+    "copy": "Copier le numéro",
+    "copied": "Numéro copié",
+    "imageAlt": "Enseigne NOT CLASSIC éclairée, de nuit à Ouagadougou",
+    "mapLink": "Voir sur la carte"
   },
   "footer": {
     "rights": "Tous droits réservés.",
@@ -158,7 +232,8 @@
     "loading": "Chargement…",
     "error": "Une erreur est survenue.",
     "retry": "Réessayer",
-    "close": "Fermer"
+    "close": "Fermer",
+    "loadingPercent": "Chargement du site"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -179,7 +254,6 @@
     "passwordHint": "10 caractères minimum.",
     "continueWithApple": "Continuer avec Apple",
     "providerUnavailable": "Connexion {{provider}} indisponible pour le moment.",
-    "socialNotConfigured": "Connexion Google / Apple : renseigner GOOGLE_CLIENT_ID et APPLE_CLIENT_ID (+ APPLE_REDIRECT_URI) côté API pour afficher les boutons.",
     "welcomeBack": "Bon retour",
     "logout": "Se déconnecter",
     "myCreations": "Mes créations",
@@ -190,7 +264,7 @@
   },
   "cart": {
     "title": "Panier",
-    "creation": "Création Custom Studio",
+    "creation": "Création du Studio",
     "size": "Taille",
     "quantityOf": "Quantité de {{name}}",
     "decrease": "Diminuer la quantité",
@@ -203,14 +277,14 @@
     "checkout": "Passer commande",
     "viewCart": "Voir le panier",
     "empty": "Ton panier est vide.",
-    "emptyHint": "Explore la collection ou compose ta propre pièce dans le Custom Studio.",
+    "emptyHint": "Explore la collection ou compose ta propre pièce dans le Studio Création.",
     "ticket": "Billet",
-    "paymentNote": "Orange Money, Moov Money, carte bancaire ou paiement à la livraison (Ouagadougou).",
+    "paymentNote": "Paiement à la livraison, partout au Burkina Faso.",
     "tickets_one": "{{count}} billet",
     "tickets_other": "{{count}} billets",
     "ticketsNote": "Billets nominatifs envoyés par e-mail avec leur QR code. Les articles inclus se récupèrent sur place.",
     "checkoutTickets": "Acheter les billets",
-    "ticketsPaymentNote": "Orange Money, Moov Money ou carte bancaire.",
+    "ticketsPaymentNote": "Paiement par transfert Orange Money ou Moov Money après réservation.",
     "ticketsTitle": "Billets",
     "itemsTitle": "Articles",
     "separateNote": "Articles et billets se commandent séparément : les articles sont livrés, les billets sont envoyés par e-mail."
@@ -242,7 +316,9 @@
     "remaining_one": "Plus que {{count}} billet",
     "remaining_other": "Plus que {{count}} billets",
     "chooseSize": "Choisis ta taille",
-    "addTickets": "Ajouter au panier"
+    "addTickets": "Ajouter au panier",
+    "title": "Nos événements",
+    "daysLeft": "J-{{count}}"
   },
   "checkout": {
     "title": "Commande",
@@ -352,14 +428,11 @@
     "finalizeTitle": "Presque fini.",
     "finalizeBody": "Confirme ta commande : tu paieras à la livraison.",
     "finalizeTicketsBody": "Confirme ta réservation pour bloquer tes places.",
-    "cancelledTicketsBody": "La réservation n'a pas été payée à temps : les places ont été libérées. Tu peux réserver à nouveau."
-  },
-  "fakePayment": {
-    "banner": "Prestataire de paiement SIMULÉ — environnement de développement, aucun argent réel.",
-    "merchant": "NOT CLASSIC",
-    "approve": "Valider le paiement",
-    "decline": "Refuser",
-    "back": "Retour à la boutique"
+    "cancelledTicketsBody": "La réservation n'a pas été payée à temps : les places ont été libérées. Tu peux réserver à nouveau.",
+    "welcomeLine1": "Tu n'as pas juste acheté un vêtement.",
+    "welcomeLine2": "Tu as rejoint un état d'esprit.",
+    "welcomeBody": "Bienvenue dans la mentalité NOT CLASSIC. Pense autrement. Porte autrement.",
+    "joinMindset": "REJOINDRE LA COMMUNAUTÉ NOT CLASSIC"
   },
   "ticketCheckout": {
     "title": "Billets",
@@ -397,5 +470,55 @@
     "deadline": "À payer avant le {{date}}, sinon la réservation est annulée.",
     "reservationBadge": "Réservation",
     "reservedNote": "QR de réservation : pas encore valable à l'entrée. Il le devient dès que ton paiement est validé."
+  },
+  "meta": {
+    "title": "NOT CLASSIC — Pense autrement. Porte autrement.",
+    "description": "NOT CLASSIC, tenues de luxe de Ouagadougou. T-shirts, hoodies, blousons, foulards, casquettes, éditions limitées et Studio Création."
+  },
+  "errors": {
+    "network": "Connexion impossible. Vérifie ton réseau puis réessaie.",
+    "http": "Le service est momentanément indisponible. Réessaie dans un instant.",
+    "unknown": "Une erreur est survenue.",
+    "validation": "Certaines informations sont manquantes ou invalides.",
+    "unauthorized": "Connecte-toi pour continuer.",
+    "forbidden": "Tu n'as pas accès à cette page.",
+    "rate-limited": "Trop de tentatives. Patiente une minute puis réessaie.",
+    "auth.invalid-credentials": "E-mail ou mot de passe incorrect.",
+    "auth.email-taken": "Un compte existe déjà avec cet e-mail.",
+    "auth.account-disabled": "Ce compte est désactivé.",
+    "auth.email-not-verified": "Le fournisseur n'a pas confirmé ton adresse e-mail.",
+    "auth.invalid-id-token": "La connexion n'a pas pu être vérifiée. Réessaie.",
+    "auth.staff-password-required": "Les comptes de l'équipe se connectent avec leur mot de passe.",
+    "auth.unknown-provider": "Mode de connexion inconnu.",
+    "auth.invalid-refresh-token": "Ta session a expiré. Reconnecte-toi.",
+    "catalog.product-not-found": "Cette pièce n'existe pas, ou plus.",
+    "catalog.collection-not-found": "Cette collection n'existe pas, ou plus.",
+    "events.not-found": "Cet événement n'existe pas ou n'est plus en ligne.",
+    "order.not-found": "Commande introuvable.",
+    "order.invalid-line": "Une ligne de la commande est invalide.",
+    "order.invalid-variant": "Cette taille ne correspond pas à l'article inclus.",
+    "order.variant-required": "Choisis la taille de l'article inclus.",
+    "order.max-quantity": "Quantité maximale atteinte pour cette création.",
+    "order.tickets-separate": "Les billets et les articles se commandent séparément.",
+    "order.not-awaiting-payment": "Cette commande n'attend plus de paiement.",
+    "payment.method-not-allowed": "Ce moyen de paiement n'est pas disponible pour cette commande.",
+    "payment.order-expired": "La réservation de 15 minutes a expiré : passe une nouvelle commande.",
+    "payment.order-not-payable": "Cette commande n'attend plus de paiement.",
+    "payment.unknown-method": "Moyen de paiement inconnu.",
+    "promo.invalid": "Ce code promo ne peut pas être appliqué.",
+    "promo.not-found": "Ce code n'existe pas.",
+    "shipping.method-unavailable": "Cette livraison n'est pas disponible pour ton adresse.",
+    "shipping.method-not-found": "Mode de livraison introuvable.",
+    "stock.unavailable": "Cet article n'est plus disponible.",
+    "stock.insufficient": "Il ne reste pas assez de stock pour cet article.",
+    "stock.unknown-variant": "Cet article n'existe plus.",
+    "studio.customization-not-found": "Création introuvable.",
+    "studio.garment-type-not-found": "Ce vêtement n'est pas disponible dans le Studio.",
+    "studio.size-required": "Choisis une taille pour cette création.",
+    "studio.zone-not-found": "Zone d'impression inconnue.",
+    "tickets.insufficient": "Il ne reste pas assez de billets.",
+    "tickets.max-per-order": "Nombre maximal de billets par commande atteint.",
+    "tickets.not-on-sale": "Ces billets ne sont pas en vente.",
+    "tickets.unknown-tier": "Cette catégorie de billets n'existe plus."
   }
 }

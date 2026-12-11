@@ -18,9 +18,9 @@ export function ProductBadges({ exclusive, available, collections, className = '
     <ul className={`flex flex-wrap gap-2 ${className}`}>
       {!available && <li className="label bg-paper px-2 py-1 text-[0.6rem] text-ink">{t('product.soldOut')}</li>}
       {limited && <li className="label bg-signal px-2 py-1 text-[0.6rem] text-paper">{t('product.limited')}</li>}
-      {special && <li className="label border border-paper/60 px-2 py-1 text-[0.6rem]">{t('product.special')}</li>}
+      {special && <li className="label border border-paper/30 bg-ink/75 px-2 py-1 text-[0.6rem] text-paper backdrop-blur-sm">{t('product.special')}</li>}
       {exclusive && !limited && (
-        <li className="label border border-paper/60 px-2 py-1 text-[0.6rem]">{t('product.exclusive')}</li>
+        <li className="label border border-paper/30 bg-ink/75 px-2 py-1 text-[0.6rem] text-paper backdrop-blur-sm">{t('product.exclusive')}</li>
       )}
     </ul>
   )

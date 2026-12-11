@@ -5,69 +5,102 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111111" />
     <meta name="color-scheme" content="dark" />
-    <title>NOT CLASSIC — Think different. Wear different.</title>
+    <title>NOT CLASSIC — Pense autrement. Porte autrement.</title>
     <meta
       name="description"
-      content="NOT CLASSIC — Luxury outfit. Not everyone is built to be classic. T-shirts, hoodies, vestes, éditions limitées et Custom Studio."
+      content="NOT CLASSIC, tenues de luxe de Ouagadougou. T-shirts, hoodies, blousons, foulards, casquettes, éditions limitées et Studio Création."
     />
     <meta property="og:site_name" content="NOT CLASSIC" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="NOT CLASSIC — Think different. Wear different." />
     <meta property="og:image" content="/brand/logo.png" />
     <link rel="icon" type="image/png" href="/brand/logo-white.webp" />
-    <link rel="preload" as="image" href="/brand/logo-white.webp" type="image/webp" />
+    <link rel="preload" as="image" href="/brand/logo-white.webp" type="image/webp" fetchpriority="high" />
     <!--
-      Loader immersif : CSS pur, affiché avant le JavaScript (chargement / rechargement complet uniquement).
-      Retiré par src/app/loader.ts dès que l'application est prête (durée mini ~1 s, maxi 3 s).
+      Loader d'ouverture : CSS et script en ligne, affichés avant tout téléchargement. Le logo se remplit avec la
+      progression réelle (src/app/loader.ts) ; aucune attente artificielle. Uniquement au chargement complet d'une page.
     -->
     <style>
-      @property --nc-p { syntax: '<integer>'; inherits: false; initial-value: 0; }
       html { background: #111111; }
       #nc-loader {
-        position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+        --p: 0;
+        position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden;
         background: #111111; color: #fff; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
         clip-path: inset(0 0 0 0);
-        transition: clip-path 900ms cubic-bezier(0.76, 0, 0.24, 1);
+        transition: clip-path 800ms cubic-bezier(0.76, 0, 0.24, 1);
       }
-      #nc-loader.nc-out { clip-path: inset(0 0 100% 0); }
-      #nc-loader .nc-stage { display: grid; justify-items: center; gap: 28px; }
-      #nc-loader .nc-logo { width: min(58vw, 380px); overflow: hidden; }
-      #nc-loader .nc-logo img {
-        display: block; width: 100%; height: auto;
-        clip-path: inset(100% 0 0 0); transform: scale(1.12);
-        animation: nc-reveal 1100ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
-      }
-      #nc-loader .nc-bar { width: min(58vw, 380px); height: 2px; background: #2a2a2a; overflow: hidden; }
-      #nc-loader .nc-bar span {
-        display: block; height: 100%; background: #e30613; transform: scaleX(0); transform-origin: left;
-        animation: nc-fill 1800ms cubic-bezier(0.65, 0, 0.35, 1) 200ms forwards;
-      }
+      #nc-loader.nc-out { clip-path: inset(0 0 100% 0); pointer-events: none; }
+      #nc-loader .nc-stage { width: min(68vw, 400px); transition: transform 800ms cubic-bezier(0.76, 0, 0.24, 1); }
+      #nc-loader.nc-out .nc-stage { transform: translateY(-18vh); }
+      #nc-loader .nc-logo { position: relative; aspect-ratio: 1101 / 659; }
+      #nc-loader .nc-logo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+      #nc-loader .nc-logo .nc-ghost { opacity: 0.14; }
+      #nc-loader .nc-logo .nc-fill { clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); }
+      #nc-loader .nc-bar { margin-top: 30px; height: 2px; background: #2a2a2a; overflow: hidden; }
+      #nc-loader .nc-bar span { display: block; height: 100%; background: #e30613; transform: scaleX(var(--p)); transform-origin: left; }
       #nc-loader .nc-meta {
-        width: min(58vw, 380px); display: flex; justify-content: space-between;
-        font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: #8a8a8a;
+        margin-top: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+        font-size: 11px; line-height: 1.4; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #8a8a8a; white-space: nowrap;
       }
-      #nc-loader .nc-count { color: #fff; font-variant-numeric: tabular-nums; animation: nc-count 1800ms cubic-bezier(0.65, 0, 0.35, 1) 200ms forwards; }
-      #nc-loader .nc-count::after { counter-reset: p var(--nc-p); content: counter(p); }
-      @keyframes nc-reveal { to { clip-path: inset(0 0 0 0); transform: scale(1); } }
-      @keyframes nc-fill { to { transform: scaleX(1); } }
-      @keyframes nc-count { to { --nc-p: 100; } }
+      #nc-loader .nc-count { color: #fff; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
       @media (prefers-reduced-motion: reduce) {
-        #nc-loader { transition: opacity 300ms linear; }
+        #nc-loader, #nc-loader .nc-stage { transition: opacity 200ms linear; }
         #nc-loader.nc-out { clip-path: none; opacity: 0; }
-        #nc-loader * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+        #nc-loader.nc-out .nc-stage { transform: none; }
       }
     </style>
   </head>
   <body>
-    <div id="nc-loader" role="status" aria-label="Chargement — NOT CLASSIC">
+    <div id="nc-loader" role="progressbar" aria-label="NOT CLASSIC" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="nc-stage">
-        <div class="nc-logo"><img src="/brand/logo-white.webp" alt="" width="1101" height="659" /></div>
+        <div class="nc-logo">
+          <img class="nc-ghost" src="/brand/logo-white.webp" alt="" />
+          <img class="nc-fill" src="/brand/logo-white.webp" alt="" />
+        </div>
         <div class="nc-bar"><span></span></div>
-        <div class="nc-meta"><span>THINK DIFFERENT. WEAR DIFFERENT.</span><span class="nc-count"></span></div>
+        <div class="nc-meta"><span class="nc-label">Chargement</span><span class="nc-count"></span></div>
       </div>
     </div>
+    <script>
+      ;(function () {
+        var el = document.getElementById('nc-loader')
+        var count = el.querySelector('.nc-count')
+        var lang = 'fr'
+        try {
+          lang = (localStorage.getItem('nc.lang') || navigator.language || 'fr').slice(0, 2)
+        } catch (e) {}
+        if (lang === 'en') {
+          document.documentElement.lang = 'en'
+          el.querySelector('.nc-label').textContent = 'Loading'
+        }
+        var shown = 0, target = 0.08, booted = false, closing = null, last = performance.now()
+        function frame(now) {
+          var dt = Math.max(0, Math.min(64, now - last))
+          last = now
+          // Tant que le code n'est pas arrivé, la jauge avance doucement vers 30 % : jamais figée, jamais mensongère
+          if (!booted) target += (0.3 - target) * dt * 0.0006
+          shown += (target - shown) * Math.min(1, dt * (closing ? 0.022 : 0.012))
+          if (closing && shown > 0.985) shown = 1
+          var pct = Math.round(shown * 100)
+          el.style.setProperty('--p', shown.toFixed(4))
+          count.textContent = pct + (lang === 'fr' ? ' %' : '%')
+          el.setAttribute('aria-valuenow', pct)
+          if (shown < 1) return requestAnimationFrame(frame)
+          el.classList.add('nc-out')
+          closing()
+          setTimeout(function () { el.remove() }, 900)
+        }
+        requestAnimationFrame(frame)
+        window.__ncLoader = {
+          set: function (value) { booted = true; target = Math.max(target, Math.min(0.96, value)) },
+          finish: function (onOpen) { booted = true; target = 1; closing = onOpen },
+        }
+        // Filet de sécurité : si l'application ne démarre pas, on ne laisse jamais le visiteur derrière le loader
+        setTimeout(function () { if (!closing) window.__ncLoader.finish(function () {}) }, 12000)
+      })()
+    </script>
     <div id="root"></div>
-    <noscript>NOT CLASSIC requiert JavaScript.</noscript>
+    <noscript>NOT CLASSIC requiert JavaScript. / NOT CLASSIC requires JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -9,11 +9,15 @@ import { accountApi } from '@/lib/api/account'
 import { TicketCard } from '@/components/events/TicketCard'
 import { useMyOrders, useMyTickets } from '@/lib/api/checkout'
 import { restoreSession, toProblem } from '@/lib/api/client'
+import { keepAcrossLanguages, useLang, usePageTitle } from '@/i18n/live'
+import type { Customization } from '@/lib/api/studio'
 import type { AuthResponse } from '@/lib/api/types'
 import { useAuthStore } from '@/stores/authStore'
 
 /** Espace client (compte optionnel) : connexion rapide Google / Apple ou e-mail, et créations sauvegardées. */
 export default function AccountPage() {
+  const { t } = useTranslation()
+  usePageTitle(t('account.title'))
   const accessToken = useAuthStore((s) => s.accessToken)
   const refreshToken = useAuthStore((s) => s.refreshToken)
   const [restoring, setRestoring] = useState(!accessToken && Boolean(refreshToken))
@@ -121,7 +125,12 @@ function Profile() {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const user = useAuthStore((s) => s.user)
-  const creations = useQuery({ queryKey: ['me', 'customizations'], queryFn: accountApi.customizations })
+  const lang = useLang()
+  const creations = useQuery({
+    queryKey: ['me', 'customizations', lang],
+    queryFn: accountApi.customizations,
+    placeholderData: keepAcrossLanguages<Customization[]>(['me', 'customizations', lang]),
+  })
 
   const logout = async () => {
     const { refreshToken, clear } = useAuthStore.getState()

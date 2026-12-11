@@ -1,4 +1,4 @@
-/** Navigation principale (EF-03) : HOME, SHOP, CUSTOM STUDIO, OUR MINDSET, OUR EVENTS (ajout client), CONTACT. */
+/** Navigation principale (EF-03), traduite : accueil, boutique, studio, mentalité, événements (ajout client), contact. */
 export const NAV_ITEMS = [
   { to: '/', key: 'nav.home', end: true },
   { to: '/shop', key: 'nav.shop', end: false },

@@ -47,7 +47,12 @@ export function Marquee({ items, speed = 3, className = '' }: Props) {
     </span>
   ))
   return (
-    <div className={`overflow-hidden whitespace-nowrap ${className}`} aria-label={items.join(' — ')} role="marquee">
+    <div
+      // Marge haute : les accents des capitales (Ê, É) ne sont pas rognés
+      className={`-mt-[0.18em] overflow-hidden whitespace-nowrap pt-[0.18em] ${className}`}
+      aria-label={items.join(' — ')}
+      role="marquee"
+    >
       <motion.div aria-hidden className="flex w-max" style={reduce ? undefined : { x, skewX: skew }}>
         <div className="flex">{line}</div>
         <div className="flex">{line}</div>

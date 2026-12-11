@@ -51,6 +51,11 @@
     letter-spacing: var(--tracking-display);
     line-height: 0.95;
   }
+
+  /* Les capitales accentuées du français demandent un peu plus d'interligne */
+  :lang(fr) :is(h1, h2, h3) {
+    line-height: 1.08;
+  }
 }
 
 @layer components {

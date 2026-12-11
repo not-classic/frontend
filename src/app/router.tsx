@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { Navigate, createBrowserRouter } from 'react-router-dom'
+import { shopPages } from '@/app/pages'
 import { Layout } from '@/components/layout/Layout'
 
 /** Code-splitting par route (ENF-02) via le chargement paresseux natif de React Router. */
@@ -11,19 +12,19 @@ export const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { index: true, lazy: page(() => import('@/pages/HomePage')) },
-      { path: 'shop', lazy: page(() => import('@/pages/ShopPage')) },
-      { path: 'shop/:slug', lazy: page(() => import('@/pages/ProductPage')) },
-      { path: 'studio', lazy: page(() => import('@/pages/StudioPage')) },
-      { path: 'mindset', lazy: page(() => import('@/pages/MindsetPage')) },
-      { path: 'contact', lazy: page(() => import('@/pages/ContactPage')) },
-      { path: 'compte', lazy: page(() => import('@/pages/AccountPage')) },
-      { path: 'events', lazy: page(() => import('@/pages/EventsPage')) },
-      { path: 'events/:slug', lazy: page(() => import('@/pages/EventPage')) },
-      { path: 'panier', lazy: page(() => import('@/pages/CartPage')) },
-      { path: 'checkout', lazy: page(() => import('@/pages/CheckoutPage')) },
-      { path: 'checkout/billets', lazy: page(() => import('@/pages/TicketCheckoutPage')) },
-      { path: 'commande/:number', lazy: page(() => import('@/pages/OrderPage')) },
+      { index: true, lazy: page(shopPages['/']) },
+      { path: 'shop', lazy: page(shopPages['/shop']) },
+      { path: 'shop/:slug', lazy: page(shopPages['/shop/:slug']) },
+      { path: 'studio', lazy: page(shopPages['/studio']) },
+      { path: 'mindset', lazy: page(shopPages['/mindset']) },
+      { path: 'contact', lazy: page(shopPages['/contact']) },
+      { path: 'compte', lazy: page(shopPages['/compte']) },
+      { path: 'events', lazy: page(shopPages['/events']) },
+      { path: 'events/:slug', lazy: page(shopPages['/events/:slug']) },
+      { path: 'panier', lazy: page(shopPages['/panier']) },
+      { path: 'checkout', lazy: page(shopPages['/checkout']) },
+      { path: 'checkout/billets', lazy: page(shopPages['/checkout/billets']) },
+      { path: 'commande/:number', lazy: page(shopPages['/commande/:number']) },
       { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
     ],
   },

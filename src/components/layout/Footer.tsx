@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { prefetchPage } from '@/app/pages'
 import { Link } from 'react-router-dom'
 import { NAV_ITEMS } from './navItems'
 
@@ -19,7 +20,7 @@ export function Footer() {
           <ul className="flex flex-col gap-3">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className="label text-mute transition-colors hover:text-paper">
+                <Link to={item.to} onPointerEnter={() => prefetchPage(item.to)} className="label text-mute transition-colors hover:text-paper">
                   {t(item.key)}
                 </Link>
               </li>

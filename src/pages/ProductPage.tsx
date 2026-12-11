@@ -6,7 +6,9 @@ import { Price } from '@/components/shop/Price'
 import { ProductBadges } from '@/components/shop/ProductBadges'
 import { SizeGuideTable } from '@/components/shop/SizeGuideTable'
 import { Modal } from '@/components/ui/Modal'
+import { usePageTitle } from '@/i18n/live'
 import { useProduct, type ProductDetail, type Variant } from '@/lib/api/catalog'
+import { sizeName } from '@/lib/format/size'
 import { useCartDrawer, useCartStore } from '@/stores/cartStore'
 
 export default function ProductPage() {
@@ -14,12 +16,7 @@ export default function ProductPage() {
   const { t } = useTranslation()
   const { data: product, isPending, isError, error } = useProduct(slug)
 
-  useEffect(() => {
-    if (product) document.title = `${product.name} — NOT CLASSIC`
-    return () => {
-      document.title = 'NOT CLASSIC — Think different. Wear different.'
-    }
-  }, [product])
+  usePageTitle(product?.name)
 
   if (isPending) {
     return (
@@ -50,7 +47,8 @@ function ProductView({ product }: { product: ProductDetail }) {
   const openCart = useCartDrawer((s) => s.openCart)
   const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0]
   const [colorId, setColorId] = useState<number | undefined>(firstAvailable?.colorId)
-  const [sizeId, setSizeId] = useState<number | undefined>(undefined)
+  // Taille unique (foulards, casquettes) : déjà choisie, l'ajout au panier est direct
+  const [sizeId, setSizeId] = useState<number | undefined>(product.sizes.length === 1 ? product.sizes[0]?.id : undefined)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
   const [addedAt, setAddedAt] = useState<number | null>(null)
@@ -120,7 +118,7 @@ function ProductView({ product }: { product: ProductDetail }) {
         </ul>
         {images.length > 1 && (
           <p className="label mt-3 px-5 text-mute md:hidden">
-            1 / {images.length} →
+            {t('product.galleryPosition', { index: 1, total: images.length })} →
           </p>
         )}
       </section>
@@ -183,12 +181,12 @@ function ProductView({ product }: { product: ProductDetail }) {
                     aria-pressed={s.id === sizeId}
                     disabled={!v}
                     onClick={() => setSizeId(s.id)}
-                    aria-label={soldOut ? `${s.label} — ${t('product.soldOut')}` : s.label}
+                    aria-label={soldOut ? `${sizeName(s.label, t)} — ${t('product.soldOut')}` : sizeName(s.label, t)}
                     className={`h-12 border text-sm transition-colors ${
                       s.id === sizeId ? 'border-paper bg-paper text-ink' : 'border-ink-line hover:border-mute'
                     } ${soldOut ? 'text-mute line-through decoration-signal' : ''} disabled:cursor-not-allowed disabled:opacity-30`}
                   >
-                    {s.label}
+                    {sizeName(s.label, t)}
                   </button>
                 )
               })}

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ParallaxImage } from '@/components/motion/ParallaxImage'
 import { Reveal } from '@/components/motion/Reveal'
 import { SplitText } from '@/components/motion/SplitText'
 import { Price } from '@/components/shop/Price'
+import { usePageTitle } from '@/i18n/live'
 import { formatEventDate, useEvent, type EventDetail, type TicketTier } from '@/lib/api/events'
 import { useCartDrawer, useCartStore } from '@/stores/cartStore'
 
@@ -15,21 +16,16 @@ export default function EventPage() {
   const { data: event, isPending, isError, error } = useEvent(slug)
   const lang = i18n.resolvedLanguage ?? 'fr'
 
-  useEffect(() => {
-    if (event) document.title = `${event.title} — NOT CLASSIC`
-    return () => {
-      document.title = 'NOT CLASSIC — Think different. Wear different.'
-    }
-  }, [event])
+  usePageTitle(event?.title)
 
   if (isPending) return <div className="mx-auto max-w-screen-2xl px-5 pb-32 pt-32 md:px-10 md:pt-44"><div className="aspect-[16/8] animate-pulse bg-ink-soft" /></div>
   if (isError || !event) {
-    const notFound = (error as { response?: { status?: number } } | null)?.response?.status === 404
+    const notFound = (error as { status?: number } | null)?.status === 404
     return (
       <div className="mx-auto max-w-screen-2xl px-5 pb-32 pt-32 md:px-10 md:pt-44 text-center">
         <p className="text-mute">{notFound ? t('events.notFound') : t('common.error')}</p>
         <Link to="/events" className="btn-ghost mt-8">
-          OUR EVENTS
+          {t('nav.events')}
         </Link>
       </div>
     )
@@ -38,7 +34,7 @@ export default function EventPage() {
   return (
     <div className="mx-auto max-w-screen-2xl px-5 pb-32 pt-32 md:px-10 md:pt-44">
       <Link to="/events" className="label text-mute hover:text-paper">
-        ← OUR EVENTS
+        ← {t('nav.events')}
       </Link>
       <header className="relative -mx-5 mt-6 overflow-hidden md:-mx-10">
         <ParallaxImage

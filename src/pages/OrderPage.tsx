@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { SplitText } from '@/components/motion/SplitText'
+import { keepAcrossLanguages, useLang, usePageTitle } from '@/i18n/live'
 import { Price } from '@/components/shop/Price'
 import { TicketCard } from '@/components/events/TicketCard'
 import { checkoutApi, PLACED, type OrderDetail, type Ticket } from '@/lib/api/checkout'
 import { toProblem } from '@/lib/api/client'
+import { sizeName } from '@/lib/format/size'
 
 const STUDIO_BACKDROP = '#d6d5d1'
 
@@ -17,6 +18,8 @@ const STUDIO_BACKDROP = '#d6d5d1'
 export default function OrderPage() {
   const { number = '' } = useParams()
   const { t } = useTranslation()
+  const lang = useLang()
+  usePageTitle(number)
 
   const status = useQuery({
     queryKey: ['order', number, 'status'],
@@ -27,8 +30,9 @@ export default function OrderPage() {
   })
   const placed = status.data ? PLACED.includes(status.data.orderStatus) : false
   const detail = useQuery({
-    queryKey: ['order', number, 'detail', status.data?.orderStatus],
+    queryKey: ['order', number, 'detail', status.data?.orderStatus, lang],
     queryFn: () => checkoutApi.confirmation(number),
+    placeholderData: keepAcrossLanguages<OrderDetail>(['order', number, 'detail', status.data?.orderStatus, lang]),
     enabled: status.isSuccess,
     // Réservation de billets : on guette la validation du paiement par l'équipe
     refetchInterval: (query) => (query.state.data?.transfer ? 20_000 : false),
@@ -37,14 +41,11 @@ export default function OrderPage() {
   const ticketOrder = order?.kind === 'TICKETS'
   const reserved = Boolean(order?.transfer)
   const tickets = useQuery({
-    queryKey: ['order', number, 'tickets', order?.status, reserved],
+    queryKey: ['order', number, 'tickets', order?.status, reserved, lang],
     queryFn: () => checkoutApi.tickets(number),
+    placeholderData: keepAcrossLanguages<Ticket[]>(['order', number, 'tickets', order?.status, reserved, lang]),
     enabled: placed && ticketOrder,
   })
-
-  useEffect(() => {
-    document.title = `${number} — NOT CLASSIC`
-  }, [number])
 
   if (status.isPending) {
     return (
@@ -79,7 +80,7 @@ export default function OrderPage() {
           <SplitText text={t('order.cancelledTitle')} className="text-6xl md:text-8xl" trigger="mount" />
           <p className="mt-6 max-w-xl text-lg text-mute">{t(ticketOrder ? 'order.cancelledTicketsBody' : 'order.cancelledBody')}</p>
           <Link to={ticketOrder ? '/events' : '/shop'} className="btn-signal mt-10">
-            {ticketOrder ? 'OUR EVENTS' : t('home.explore')}
+            {t(ticketOrder ? 'nav.events' : 'home.explore')}
           </Link>
         </div>
       ) : order ? (
@@ -116,18 +117,18 @@ function Finalize({ order }: { order: OrderDetail }) {
   )
 }
 
-/** EF-34 : texte imposé par le client, tel quel (en anglais, signature de la marque). */
+/** EF-34 : texte du client, en anglais d'origine ; traduit en français depuis sa demande du 11 décembre 2026. */
 function Welcome({ order, cashOnDelivery }: { order?: OrderDetail; cashOnDelivery: boolean }) {
   const { t } = useTranslation()
   return (
     <div className="mt-6" aria-live="polite">
-      <SplitText text="You didn't just buy a shirt." className="text-5xl leading-[0.9] md:text-8xl" trigger="mount" />
-      <SplitText text="You joined a mindset." className="text-5xl leading-[0.9] text-signal md:text-8xl" trigger="mount" delay={0.5} />
-      <p className="mt-8 max-w-xl text-lg">Welcome to NOT CLASSIC MINDSET. Think different. Wear different.</p>
+      <SplitText text={t('order.welcomeLine1')} className="text-5xl leading-[0.9] md:text-8xl" trigger="mount" />
+      <SplitText text={t('order.welcomeLine2')} className="text-5xl leading-[0.9] text-signal md:text-8xl" trigger="mount" delay={0.5} />
+      <p className="mt-8 max-w-xl text-lg">{t('order.welcomeBody')}</p>
       <p className="mt-4 max-w-xl text-sm text-mute">{cashOnDelivery ? t('order.codConfirmed') : t('order.paidConfirmed', { email: order?.email ?? '' })}</p>
       {order?.whatsappUrl && (
         <a href={order.whatsappUrl} target="_blank" rel="noreferrer" className="btn-signal mt-10">
-          JOIN NOT CLASSIC MINDSET
+          {t('order.joinMindset')}
         </a>
       )}
     </div>
@@ -212,7 +213,7 @@ function Recap({ order }: { order: OrderDetail }) {
               {i.kind === 'TICKET' && <p className="label text-[0.6rem] text-signal">{t('cart.ticket')}</p>}
               {i.kind === 'CUSTOMIZATION' && <p className="label text-[0.6rem] text-signal">{t('cart.creation')}</p>}
               <p className="text-sm font-semibold">{i.name}</p>
-              <p className="text-xs text-mute">{[i.colorName, i.sizeLabel && `${t('cart.size')} ${i.sizeLabel}`, `× ${i.quantity}`].filter(Boolean).join(' · ')}</p>
+              <p className="text-xs text-mute">{[i.colorName, i.sizeLabel && `${t('cart.size')} ${sizeName(i.sizeLabel, t)}`, `× ${i.quantity}`].filter(Boolean).join(' · ')}</p>
             </div>
             <Price money={i.total} className="text-sm" />
           </li>

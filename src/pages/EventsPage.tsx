@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Marquee } from '@/components/motion/Marquee'
@@ -7,6 +7,7 @@ import { ParallaxImage } from '@/components/motion/ParallaxImage'
 import { Reveal } from '@/components/motion/Reveal'
 import { SplitText } from '@/components/motion/SplitText'
 import { Price } from '@/components/shop/Price'
+import { usePageTitle } from '@/i18n/live'
 import { formatEventDate, useEvents, type EventSummary } from '@/lib/api/events'
 
 /** OUR EVENTS : la communauté NOT CLASSIC en vrai. Événements à venir puis passés. */
@@ -14,12 +15,7 @@ export default function EventsPage() {
   const { t } = useTranslation()
   const { data: events, isPending, isError } = useEvents()
 
-  useEffect(() => {
-    document.title = 'OUR EVENTS — NOT CLASSIC'
-    return () => {
-      document.title = 'NOT CLASSIC — Think different. Wear different.'
-    }
-  }, [])
+  usePageTitle(t('events.title'))
 
   const upcoming = events?.filter((e) => !e.past) ?? []
   const past = events?.filter((e) => e.past) ?? []
@@ -29,7 +25,7 @@ export default function EventsPage() {
     <div className="mx-auto max-w-screen-2xl px-5 pb-32 pt-32 md:px-10 md:pt-44">
       <header className="mb-16 md:mb-24">
         <p className="label mb-6 text-signal">{t('events.eyebrow')}</p>
-        <SplitText text="OUR EVENTS" className="text-[18vw] leading-[0.85] md:text-[11rem]" trigger="mount" />
+        <SplitText text={t('events.title')} className="text-[15vw] leading-[0.9] md:text-[9.5rem]" trigger="mount" />
         <p className="mt-8 max-w-xl text-lg text-mute">{t('events.intro')}</p>
       </header>
 
@@ -55,7 +51,7 @@ export default function EventsPage() {
       )}
 
       <div className="-mx-5 my-24 border-y border-ink-line py-6 md:-mx-10">
-        <Marquee items={['NOT EVERYONE IS BUILT TO BE CLASSIC', 'OUR EVENTS', 'JOIN THE MINDSET']} />
+        <Marquee items={[t('brand.tagline').replace(/\.$/, ''), t('nav.events'), t('brand.join')]} />
       </div>
 
       {past.length > 0 && (
@@ -165,7 +161,7 @@ function Countdown({ iso }: { iso: string }) {
       transition={{ duration: 0.9, delay: 0.4 }}
       className="mt-6 font-display text-3xl uppercase text-paper md:text-4xl"
     >
-      J-{days} <span className="text-mute">·</span> {t('events.hoursLeft', { count: hours })}
+      {t('events.daysLeft', { count: days })} <span className="text-mute">·</span> {t('events.hoursLeft', { count: hours })}
     </motion.p>
   )
 }

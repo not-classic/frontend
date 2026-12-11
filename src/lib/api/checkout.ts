@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { keepAcrossLanguages, useLang } from '@/i18n/live'
 import type { LocalCartLine } from '@/stores/cartStore'
 import { get, post } from './client'
 import type { Money } from './types'
@@ -240,7 +241,13 @@ export const checkoutApi = {
 }
 
 export function useMyTickets(enabled: boolean) {
-  return useQuery({ queryKey: ['me', 'tickets'], queryFn: () => get<Ticket[]>('/me/tickets'), enabled })
+  const lang = useLang()
+  return useQuery({
+    queryKey: ['me', 'tickets', lang],
+    queryFn: () => get<Ticket[]>('/me/tickets'),
+    enabled,
+    placeholderData: keepAcrossLanguages<Ticket[]>(['me', 'tickets', lang]),
+  })
 }
 
 export function useMyOrders(enabled: boolean) {

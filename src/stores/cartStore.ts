@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { currentLanguage, type Language } from '@/i18n'
 import type { Money } from '@/lib/api/types'
 
 /**
@@ -24,11 +25,15 @@ export interface LocalCartLine {
   imageUrl?: string
   unitPrice: Money
   quantity: number
+  /** Langue des textes mémorisés ; si elle diffère de celle du site, ils sont retraduits (useCartTranslation). */
+  lang?: Language
 }
 
 interface CartState {
   lines: LocalCartLine[]
-  add: (line: Omit<LocalCartLine, 'quantity'>, quantity?: number) => void
+  add: (line: Omit<LocalCartLine, 'quantity' | 'lang'>, quantity?: number) => void
+  /** Remplace les textes des lignes par leur version dans la langue donnée. */
+  translate: (lang: Language, texts: Record<string, Partial<Pick<LocalCartLine, 'name' | 'colorName' | 'includedItem'>>>) => void
   setQuantity: (key: string, quantity: number) => void
   remove: (key: string) => void
   clear: () => void
@@ -67,8 +72,10 @@ export const useCartStore = create<CartState>()(
               ),
             }
           }
-          return { lines: [...state.lines, { ...line, quantity: Math.min(lineMax(line), quantity) }] }
+          return { lines: [...state.lines, { ...line, lang: currentLanguage(), quantity: Math.min(lineMax(line), quantity) }] }
         }),
+      translate: (lang, texts) =>
+        set((state) => ({ lines: state.lines.map((l) => (texts[l.key] ? { ...l, ...texts[l.key], lang } : l)) })),
       setQuantity: (key, quantity) =>
         set((state) => ({
           lines: state.lines.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(lineMax(l), quantity)) } : l)),

@@ -1,5 +1,5 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { keepPreviousData, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepAcrossLanguages, useLang } from '@/i18n/live'
 import { get } from './client'
 import type { Money, Page } from './types'
 
@@ -141,19 +141,26 @@ export interface ProductFilters {
 
 const PAGE_SIZE = 12
 
-/** La langue fait partie de la clé de cache : changer FR/EN recharge les textes traduits. */
-function useLang() {
-  return useTranslation().i18n.resolvedLanguage ?? 'fr'
-}
+/** Visuel principal de secours (API coupée ou réglage vide). */
+export const FALLBACK_HERO = '/brand/hero.webp'
+
+/** La langue fait partie de la clé de cache : changer FR/EN recharge les textes traduits, sans vider l'écran. */
+export const homeQuery = (lang: string) =>
+  queryOptions({ queryKey: ['home', lang], queryFn: () => get<Home>('/home') })
 
 export function useHome() {
   const lang = useLang()
-  return useQuery({ queryKey: ['home', lang], queryFn: () => get<Home>('/home') })
+  return useQuery({ ...homeQuery(lang), placeholderData: keepAcrossLanguages<Home>(['home', lang]) })
 }
 
 export function useFacets() {
   const lang = useLang()
-  return useQuery({ queryKey: ['facets', lang], queryFn: () => get<Facets>('/catalog/facets'), staleTime: 5 * 60_000 })
+  return useQuery({
+    queryKey: ['facets', lang],
+    queryFn: () => get<Facets>('/catalog/facets'),
+    staleTime: 5 * 60_000,
+    placeholderData: keepAcrossLanguages<Facets>(['facets', lang]),
+  })
 }
 
 export function useProducts(filters: ProductFilters) {
@@ -179,5 +186,6 @@ export function useProduct(slug: string | undefined) {
     queryKey: ['product', lang, slug],
     queryFn: () => get<ProductDetail>(`/catalog/products/${slug}`),
     enabled: Boolean(slug),
+    placeholderData: keepAcrossLanguages<ProductDetail>(['product', lang, slug]),
   })
 }

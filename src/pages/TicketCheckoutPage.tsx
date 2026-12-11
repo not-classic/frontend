@@ -103,7 +103,7 @@ export default function TicketCheckoutPage() {
       <Link to="/panier" className="label text-mute hover:text-paper">
         ← {t('cart.title')}
       </Link>
-      <p className="label mt-6 text-signal">OUR EVENTS</p>
+      <p className="label mt-6 text-signal">{t('nav.events')}</p>
       <SplitText text={t('ticketCheckout.title')} className="mt-2 text-6xl md:text-8xl" trigger="mount" />
 
       <form onSubmit={submit} className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-20">

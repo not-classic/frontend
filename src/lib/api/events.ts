@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { keepAcrossLanguages, useLang } from '@/i18n/live'
 import { api, get } from './client'
 import type { I18nText } from './admin'
 import type { Money } from './types'
@@ -61,13 +61,13 @@ export interface EventDetail extends Omit<EventSummary, 'featured' | 'fromPrice'
   tiers: TicketTier[]
 }
 
-function useLang() {
-  return useTranslation().i18n.resolvedLanguage ?? 'fr'
-}
-
 export function useEvents() {
   const lang = useLang()
-  return useQuery({ queryKey: ['events', lang], queryFn: () => get<EventSummary[]>('/events') })
+  return useQuery({
+    queryKey: ['events', lang],
+    queryFn: () => get<EventSummary[]>('/events'),
+    placeholderData: keepAcrossLanguages<EventSummary[]>(['events', lang]),
+  })
 }
 
 export function useEvent(slug: string | undefined) {
@@ -76,6 +76,7 @@ export function useEvent(slug: string | undefined) {
     queryKey: ['event', lang, slug],
     queryFn: () => get<EventDetail>(`/events/${slug}`),
     enabled: Boolean(slug),
+    placeholderData: keepAcrossLanguages<EventDetail>(['event', lang, slug]),
   })
 }
 

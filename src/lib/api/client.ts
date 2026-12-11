@@ -1,5 +1,5 @@
 import axios, { AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios'
-import { currentLanguage } from '@/i18n'
+import { currentLanguage, problemMessage } from '@/i18n'
 import { useAuthStore } from '@/stores/authStore'
 import type { AuthResponse, ProblemDetail } from './types'
 
@@ -67,12 +67,17 @@ api.interceptors.response.use(
         return api(original)
       }
     }
-    return Promise.reject(toProblem(error))
+    return Promise.reject(normalize(error))
   },
 )
 
-/** Normalise toute erreur HTTP en ProblemDetail exploitable par l'UI. */
+/** Normalise toute erreur HTTP en ProblemDetail exploitable par l'UI, avec un message dans la langue du visiteur. */
 export function toProblem(error: unknown): ProblemDetail {
+  const problem = normalize(error)
+  return { ...problem, detail: problemMessage(problem.code, problem.status, problem.detail) }
+}
+
+function normalize(error: unknown): ProblemDetail {
   // Déjà normalisée (l'intercepteur rejette les erreurs HTTP sous forme de ProblemDetail) : la garder telle quelle
   if (error && typeof error === 'object' && !(error instanceof Error) && 'status' in error) {
     return error as ProblemDetail

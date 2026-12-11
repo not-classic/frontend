@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Price } from '@/components/shop/Price'
+import { sizeName } from '@/lib/format/size'
 import { lineGroup, lineMax, useCartDrawer, useCartStore, type CartGroup, type LocalCartLine } from '@/stores/cartStore'
 import { STUDIO_BACKDROP } from '@/studio/constants'
 
@@ -64,13 +65,13 @@ function CartLine({ line, compact }: { line: LocalCartLine; compact: boolean }) 
                 {line.colorName}
                 {line.includedItem && (
                   <span className="block">
-                    + {line.includedItem} · {t('cart.size')} {line.sizeLabel}
+                    + {line.includedItem} · {t('cart.size')} {sizeName(line.sizeLabel, t)}
                   </span>
                 )}
               </p>
             ) : (
               <p className="mt-1 text-xs text-mute">
-                {line.colorName} · {t('cart.size')} {line.sizeLabel}
+                {line.colorName} · {t('cart.size')} {sizeName(line.sizeLabel, t)}
               </p>
             )}
           </div>

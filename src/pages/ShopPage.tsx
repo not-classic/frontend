@@ -5,7 +5,9 @@ import { Reveal } from '@/components/motion/Reveal'
 import { SplitText } from '@/components/motion/SplitText'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { Modal } from '@/components/ui/Modal'
+import { usePageTitle } from '@/i18n/live'
 import { useFacets, useProducts, type CollectionType, type Facets, type ProductFilters } from '@/lib/api/catalog'
+import { sizeName } from '@/lib/format/size'
 
 const SORTS = [
   { value: 'createdAt,desc', key: 'shop.sortNewest' },
@@ -44,6 +46,7 @@ export default function ShopPage() {
   const items = products.data?.pages.flatMap((p) => p.content) ?? []
   const total = products.data?.pages[0]?.page.totalElements
   const collection = facets?.collections.find((c) => c.slug === filters.collection)
+  usePageTitle(collection?.name ?? t('shop.title'))
   const activeFilterCount =
     (filters.color?.length ?? 0) + (filters.size?.length ?? 0) +
     (filters.minPrice !== undefined || filters.maxPrice !== undefined ? 1 : 0) + (filters.inStock ? 1 : 0)
@@ -264,7 +267,7 @@ function FiltersPanel({ open, onClose, facets, filters, onChange, resultCount }:
                     active ? 'border-paper bg-paper text-ink' : 'border-ink-line hover:border-mute'
                   }`}
                 >
-                  {s.label}
+                  {sizeName(s.label, t)}
                 </button>
               )
             })}
