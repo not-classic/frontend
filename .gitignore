@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Documents de travail : jamais publiés
+IMAGES/
+Notes Malick.txt
+
+# Construction et tests
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+
+# Postes de travail
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.claude/
