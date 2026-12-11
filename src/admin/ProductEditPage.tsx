@@ -73,7 +73,7 @@ function ProductForm({ product, refs }: { product?: AdminProduct; refs: Referenc
     slug: product?.slug ?? '',
     name: product?.name ?? ({} as I18nText),
     description: product?.description ?? ({} as I18nText),
-    composition: product?.composition ?? '',
+    composition: product?.composition ?? ({} as I18nText),
     fabricDetails: product?.fabricDetails ?? ({} as I18nText),
     price: product ? fromMinor(product.basePrice.amount, currency) : 0,
     currency,
@@ -90,7 +90,7 @@ function ProductForm({ product, refs }: { product?: AdminProduct; refs: Referenc
         slug: form.slug.trim() || undefined,
         name: cleanI18n(form.name) ?? {},
         description: cleanI18n(form.description),
-        composition: form.composition.trim() || undefined,
+        composition: cleanI18n(form.composition),
         fabricDetails: cleanI18n(form.fabricDetails),
         basePrice: toMinor(form.price, form.currency),
         currency: form.currency,
@@ -159,9 +159,7 @@ function ProductForm({ product, refs }: { product?: AdminProduct; refs: Referenc
               </Select>
             </Field>
           </div>
-          <Field label="Composition">
-            <TextInput value={form.composition} onChange={(e) => set('composition', e.target.value)} placeholder="100 % coton piqué" />
-          </Field>
+          <LocalizedField label="Composition" value={form.composition} onChange={(v) => set('composition', v)} />
           <LocalizedField label="Caractéristiques du tissu" value={form.fabricDetails} onChange={(v) => set('fabricDetails', v)} multiline />
           <fieldset>
             <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-mute">Collections</legend>

@@ -65,7 +65,7 @@ export interface AdminProduct {
   slug: string
   name: I18nText
   description?: I18nText
-  composition?: string
+  composition?: I18nText
   fabricDetails?: I18nText
   basePrice: Money
   status: ProductStatus
@@ -98,7 +98,7 @@ export interface ProductPayload {
   slug?: string
   name: I18nText
   description?: I18nText
-  composition?: string
+  composition?: I18nText
   fabricDetails?: I18nText
   basePrice: number
   currency: 'XOF' | 'EUR'
@@ -215,7 +215,7 @@ export type DesignStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED'
 
 export interface AdminDesign {
   id: number
-  name: string
+  name: I18nText
   fileUrl: string
   thumbnailUrl: string
   tags: string[]

@@ -1,8 +1,8 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { adminApi, studioAdminApi, type AdminDesign, type AdminZone, type DesignPayload, type DesignStatus } from '@/lib/api/admin'
+import { adminApi, cleanI18n, studioAdminApi, type AdminDesign, type AdminZone, type DesignPayload, type DesignStatus } from '@/lib/api/admin'
 import { formatAmount, fr } from './format'
-import { Button, Field, ProblemBanner, Section, Select, TextInput } from './ui'
+import { Button, Field, LocalizedField, ProblemBanner, Section, Select, TextInput } from './ui'
 
 const STATUS: Record<DesignStatus, string> = { DRAFT: 'Brouillon', ACTIVE: 'En ligne', ARCHIVED: 'Archivé' }
 
@@ -29,7 +29,7 @@ export default function StudioDesignsPage() {
             <span className="flex aspect-square items-center justify-center bg-[repeating-conic-gradient(#555_0_25%,#777_0_50%)] bg-[length:16px_16px] p-3">
               <img src={d.thumbnailUrl} alt="" className="max-h-full max-w-full object-contain" loading="lazy" />
             </span>
-            <span className="mt-2 block font-semibold">{d.name}</span>
+            <span className="mt-2 block font-semibold">{fr(d.name)}</span>
             <span className={`block text-xs ${d.status === 'ACTIVE' ? 'text-emerald-400' : 'text-mute'}`}>
               {STATUS[d.status]} · {d.zoneIds.length} zone(s){d.premium && ` · premium +${formatAmount(d.extraPrice.amount, d.extraPrice.currency)}`}
             </span>
@@ -48,7 +48,7 @@ function DesignForm({ design, onClose }: { design?: AdminDesign; onClose: () => 
     queries: (types.data ?? []).map((g) => ({ queryKey: ['admin', 'zones', g.id], queryFn: () => studioAdminApi.zones.list(g.id) })),
   })
   const [form, setForm] = useState<DesignPayload>({
-    name: design?.name ?? '',
+    name: design?.name ?? {},
     fileUrl: design?.fileUrl ?? '',
     thumbnailUrl: design?.thumbnailUrl ?? '',
     tags: design?.tags ?? [],
@@ -64,7 +64,7 @@ function DesignForm({ design, onClose }: { design?: AdminDesign; onClose: () => 
   const save = useMutation({
     mutationFn: () => {
       const tags = tagsText.split(',').map((t) => t.trim().toLowerCase().replace(/[^a-z0-9-]/g, '')).filter(Boolean)
-      const body = { ...form, tags, thumbnailUrl: form.thumbnailUrl || form.fileUrl }
+      const body = { ...form, name: cleanI18n(form.name) ?? {}, tags, thumbnailUrl: form.thumbnailUrl || form.fileUrl }
       return design ? studioAdminApi.designs.update(design.id, body) : studioAdminApi.designs.create(body)
     },
     onSuccess: () => {
@@ -88,10 +88,10 @@ function DesignForm({ design, onClose }: { design?: AdminDesign; onClose: () => 
 
   return (
     <Section
-      title={design ? `Modifier « ${design.name} »` : 'Nouveau design'}
+      title={design ? `Modifier « ${fr(design.name)} »` : 'Nouveau design'}
       actions={
         <div className="flex gap-2">
-          <Button onClick={() => save.mutate()} disabled={save.isPending || !form.name || !form.fileUrl}>Enregistrer</Button>
+          <Button onClick={() => save.mutate()} disabled={save.isPending || !form.name.fr?.trim() || !form.fileUrl}>Enregistrer</Button>
           <Button variant="ghost" onClick={onClose}>Fermer</Button>
         </div>
       }
@@ -109,8 +109,8 @@ function DesignForm({ design, onClose }: { design?: AdminDesign; onClose: () => 
         </div>
         <div className="space-y-4">
           <ProblemBanner problem={save.error ?? upload.error ?? remove.error} />
+          <LocalizedField label="Nom" value={form.name} onChange={(name) => setForm({ ...form, name })} required />
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Nom *"><TextInput value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
             <Field label="Statut">
               <Select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as DesignStatus })}>
                 {Object.entries(STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
