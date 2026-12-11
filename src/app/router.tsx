@@ -8,8 +8,12 @@ const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
   Component: (await load()).default,
 })
 
+/** Pendant le tout premier chargement, le loader d'index.html est déjà à l'écran : rien d'autre à afficher. */
+const HydrateFallback = () => null
+
 export const router = createBrowserRouter([
   {
+    HydrateFallback,
     element: <Layout />,
     children: [
       { index: true, lazy: page(shopPages['/']) },
@@ -29,9 +33,10 @@ export const router = createBrowserRouter([
     ],
   },
   // Back-office : bundle séparé, jamais chargé par les visiteurs de la boutique
-  { path: 'admin/login', lazy: page(() => import('@/admin/AdminLoginPage')) },
+  { path: 'admin/login', HydrateFallback, lazy: page(() => import('@/admin/AdminLoginPage')) },
   {
     path: 'admin',
+    HydrateFallback,
     lazy: page(() => import('@/admin/AdminLayout')),
     children: [
       { index: true, element: <Navigate to="dashboard" replace /> },
