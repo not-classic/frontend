@@ -1,17 +1,19 @@
-import { ContactShadows, Decal, Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ContactShadows, Decal, OrbitControls, useGLTF } from '@react-three/drei'
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { Suspense, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import * as THREE from 'three'
-import type { Mannequin } from '@/lib/api/studio'
+import type { Mannequin, View, Zone } from '@/lib/api/studio'
 import { STUDIO_BACKDROP } from './constants'
 import type { Textures } from './DesignTextures'
+import { printTexture } from './mannequin/fabric'
+import { MannequinModel } from './mannequin/MannequinModel'
+import { bodyUrl, FRAMES, garmentUrl, gltfArgs, toFrame, zoneAt } from './mannequin/models'
+import { StudioLights } from './mannequin/StudioLights'
+import type { EditablePlacement } from './studioStore'
 
 /**
- * Vue 3D rotative du Custom Studio (EF-26). La composition 2D (designs seuls) est projetée sur le vêtement
- * par « decal » : face projetée depuis l'avant, dos depuis l'arrière.
- *
- * Repère : le cadre du mockup 2D (1000 × 1200 px) devient un rectangle de 1 × 1,2 unité centré sur l'origine,
- * donc une zone d'impression tombe au même endroit en 2D et en 3D.
+ * Vue 3D du Custom Studio (EF-26) : mannequin rotatif portant la création. On fait tourner le mannequin en glissant
+ * le fond, et on déplace un design en le glissant directement sur le vêtement.
  */
 export interface Model3d {
   modelUrl: string
@@ -20,209 +22,211 @@ export interface Model3d {
   cameraDistance: number
 }
 
+/** Angle demandé par un bouton ; `nonce` permet de redemander le même angle. */
+export interface AngleRequest {
+  angle: number
+  nonce: number
+}
+
 interface Props {
   garmentCode: string
   colorHex: string
   mannequin: Mannequin
   textures: Textures | null
+  /** Modèle importé en back-office : remplace le mannequin intégré pour ce vêtement. */
   model3d?: Model3d | null
   fallback: ReactNode
+  zones: Zone[]
+  placements: Record<string, EditablePlacement>
+  fullBody: boolean
+  spinning: boolean
+  request: AngleRequest | null
+  onInteract: () => void
+  /** Le visiteur a tourné le mannequin : face ou dos désormais visible. */
+  onFacing: (view: View) => void
+  onSelectZone: (code: string) => void
+  onMove: (zoneCode: string, offsetX: number, offsetY: number) => void
 }
 
 type Vec3 = [number, number, number]
-/** Boîtes de projection : chacune ne couvre qu'une moitié du vêtement (face ou dos). */
-const FRONT_DECAL: { position: Vec3; rotation: Vec3; scale: Vec3 } = { position: [0, 0, 0.25], rotation: [0, 0, 0], scale: [1, 1.2, 0.5] }
-const BACK_DECAL: { position: Vec3; rotation: Vec3; scale: Vec3 } = { position: [0, 0, -0.25], rotation: [0, Math.PI, 0], scale: [1, 1.2, 0.5] }
+type Controls = ComponentRef<typeof OrbitControls>
 
-export default function Studio3D({ garmentCode, colorHex, mannequin, textures, model3d, fallback }: Props) {
-  const [interacted, setInteracted] = useState(false)
-  const front = useDataTexture(textures?.front)
-  const back = useDataTexture(textures?.back)
-  const distance = model3d?.cameraDistance ?? 2.6
+export default function Studio3D(props: Props) {
+  const { garmentCode, mannequin, textures, model3d, fallback, spinning } = props
+  const front = usePrint(textures?.front)
+  const back = usePrint(textures?.back)
+  const [grabbing, setGrabbing] = useState(false)
+  /** Nombre de prises en main de la caméra par le visiteur : chacune annule le mouvement automatique en cours. */
+  const [takeovers, setTakeovers] = useState(0)
+
+  // L'autre mannequin est téléchargé d'avance : passer d'homme à femme est immédiat
+  useEffect(() => {
+    if (model3d) return
+    const t = window.setTimeout(() => {
+      const other = mannequin === 'MALE' ? 'FEMALE' : 'MALE'
+      useGLTF.preload(...gltfArgs(bodyUrl(other)))
+      useGLTF.preload(...gltfArgs(garmentUrl(garmentCode, other)))
+    }, 1500)
+    return () => window.clearTimeout(t)
+  }, [garmentCode, mannequin, model3d])
+
+  const frame = FRAMES[mannequin]
+  const closeUp = { y: frame.top - frame.height * 0.47, distance: frame.height * 2.05 }
+  const full = { y: (frame.top + frame.ground) / 2, distance: (frame.top - frame.ground) * 1.95 }
+  const shot = model3d ? { y: 0, distance: model3d.cameraDistance } : props.fullBody ? full : closeUp
 
   return (
     <Canvas
-      shadows
+      // Aucun rendu quand rien ne bouge : batterie et ventilateur épargnés
+      frameloop={spinning ? 'always' : 'demand'}
       dpr={[1, 2]}
-      camera={{ position: [0, 0.05, distance], fov: 32 }}
+      camera={{ position: [0, shot.y, shot.distance], fov: 30, near: 0.1, far: 20 }}
       fallback={fallback}
-      gl={{ antialias: true, preserveDrawingBuffer: false }}
-      onPointerDown={() => setInteracted(true)}
+      onPointerDown={props.onInteract}
+      className="touch-none"
+      style={{ cursor: grabbing ? 'grabbing' : 'grab' }}
     >
       <color attach="background" args={[STUDIO_BACKDROP]} />
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[2.5, 3, 4]} intensity={2.4} castShadow shadow-mapSize={[1024, 1024]} />
-      <directionalLight position={[-3, 2, -3]} intensity={1.1} />
-      {/* Éclairage « studio photo » généré localement (aucun HDR téléchargé) */}
-      <Environment resolution={256}>
-        <Lightformer form="rect" intensity={2.5} position={[0, 2.5, 3]} scale={[5, 2, 1]} />
-        <Lightformer form="rect" intensity={1.2} position={[-3, 1, 0]} rotation-y={Math.PI / 2} scale={[3, 3, 1]} />
-        <Lightformer form="rect" intensity={1.2} position={[3, 1, 0]} rotation-y={-Math.PI / 2} scale={[3, 3, 1]} />
-        <Lightformer form="ring" intensity={0.8} position={[0, 3, -3]} scale={2} />
-      </Environment>
+      <StudioLights />
       <Suspense fallback={null}>
         {model3d ? (
-          <ImportedGarment model={model3d} colorHex={colorHex} front={front} back={back} />
+          <ImportedGarment model={model3d} colorHex={props.colorHex} front={front} back={back} />
         ) : (
-          <ProceduralGarment code={garmentCode} colorHex={colorHex} mannequin={mannequin} front={front} back={back} />
+          <DressedMannequin {...props} front={front} back={back} onGrab={setGrabbing} />
         )}
       </Suspense>
-      <ContactShadows position={[0, -0.66, 0]} opacity={0.45} scale={3} blur={2.4} far={1.2} />
+      {!model3d && <ContactShadows key={`${mannequin}-${garmentCode}`} frames={30} position={[0, frame.ground, 0]} opacity={0.55} scale={2.6} blur={2.2} far={0.9} resolution={512} />}
       <OrbitControls
+        makeDefault
+        enabled={!grabbing}
+        onStart={() => setTakeovers((n) => n + 1)}
         enablePan={false}
         enableDamping
-        minDistance={1.3}
-        maxDistance={distance * 1.6}
-        minPolarAngle={Math.PI / 3}
-        maxPolarAngle={Math.PI / 1.7}
-        autoRotate={!interacted}
-        autoRotateSpeed={1.4}
+        minDistance={frame.height * 0.9}
+        maxDistance={full.distance * 1.15}
+        minPolarAngle={Math.PI / 3.2}
+        maxPolarAngle={Math.PI / 1.85}
+        autoRotate={spinning}
+        autoRotateSpeed={2.2}
       />
+      <CameraRig takeovers={takeovers} y={shot.y} distance={shot.distance} request={props.request} spinning={spinning} onFacing={props.onFacing} />
     </Canvas>
   )
 }
 
-/** Texture à partir d'une data URL PNG, libérée quand elle change. */
-function useDataTexture(url: string | undefined): THREE.Texture | null {
-  const texture = useMemo(() => {
-    if (!url) return null
-    const t = new THREE.TextureLoader().load(url)
-    t.colorSpace = THREE.SRGBColorSpace
-    t.anisotropy = 8
-    return t
-  }, [url])
+/** Texture liée à un canvas ; libérée quand le canvas change. */
+function usePrint(canvas: HTMLCanvasElement | undefined): THREE.Texture | null {
+  const texture = useMemo(() => (canvas ? printTexture(canvas) : null), [canvas])
   useEffect(() => () => texture?.dispose(), [texture])
   return texture
 }
 
-/** Tissu : matériau physique mat avec reflet satiné (sheen) — rendu proche du coton. */
-function useFabric(colorHex: string) {
-  const material = useMemo(() => new THREE.MeshPhysicalMaterial({ roughness: 0.9, sheen: 0.5, sheenRoughness: 0.8, envMapIntensity: 0.7 }), [])
-  useEffect(() => {
-    // Reflet satiné dans la teinte du tissu (un reflet blanc fait virer le noir au gris)
-    material.color.set(colorHex)
-    material.sheenColor.set(colorHex).lerp(new THREE.Color('#ffffff'), 0.18)
-  }, [material, colorHex])
-  useEffect(() => () => material.dispose(), [material])
-  return material
-}
-
-function Decals({ front, back }: { front: THREE.Texture | null; back: THREE.Texture | null }) {
-  return (
-    <>
-      {front && <Decal {...FRONT_DECAL} map={front} polygonOffsetFactor={-10} depthTest />}
-      {back && <Decal {...BACK_DECAL} map={back} polygonOffsetFactor={-10} depthTest />}
-    </>
-  )
-}
-
-/**
- * drei place un decal dans le repère LOCAL du maillage parent : pour une manche décalée et inclinée,
- * on ramène la boîte de projection « face » (définie dans le repère du buste) dans le repère de la manche.
- */
-function SleeveFrontDecal({ texture, meshPosition, tiltZ }: { texture: THREE.Texture | null; meshPosition: Vec3; tiltZ: number }) {
-  if (!texture) return null
-  const local = new THREE.Vector3(...FRONT_DECAL.position)
-    .sub(new THREE.Vector3(...meshPosition))
-    .applyAxisAngle(new THREE.Vector3(0, 0, 1), -tiltZ)
-  return <Decal position={[local.x, local.y, local.z]} rotation={[0, 0, -tiltZ]} scale={FRONT_DECAL.scale} map={texture} polygonOffsetFactor={-10} depthTest />
-}
-
-// ---------- Modèle procédural (démonstration, tant qu'aucun GLB n'est importé) ----------
-
-const BODY = {
-  MALE: { shoulder: 0.245, chest: 0.235, waist: 0.228, hem: 0.235, neck: 0.062, head: 0.075 },
-  FEMALE: { shoulder: 0.225, chest: 0.215, waist: 0.185, hem: 0.21, neck: 0.055, head: 0.068 },
-}
-const HEM: Record<string, number> = { TSHIRT: 0.8, POLO: 0.79, HOODIE: 0.83 }
-/** Ordonnée du cadre mockup (0 en haut, 1 en bas) → Y du monde 3D. */
-const Y = (fy: number) => 0.6 - fy * 1.2
-const DEPTH = 0.55
-
-function ProceduralGarment({ code, colorHex, mannequin, front, back }: {
-  code: string; colorHex: string; mannequin: Mannequin; front: THREE.Texture | null; back: THREE.Texture | null
+/** Cadrage (gros plan / en pied) et angles : la caméra glisse vers sa cible, puis rend la main au visiteur. */
+function CameraRig({ takeovers, y, distance, request, spinning, onFacing }: {
+  takeovers: number; y: number; distance: number; request: AngleRequest | null; spinning: boolean; onFacing: (view: View) => void
 }) {
-  const b = BODY[mannequin]
-  const hem = HEM[code] ?? 0.8
-  const longSleeves = code === 'HOODIE'
-  const fabric = useFabric(colorHex)
-  const skin = useMemo(() => new THREE.MeshStandardMaterial({ color: '#9a9a96', roughness: 0.55, metalness: 0.05 }), [])
-  useEffect(() => () => skin.dispose(), [skin])
+  const invalidate = useThree((s) => s.invalidate)
+  const goal = useRef<{ y: number; distance?: number; angle?: number } | null>({ y })
+  const facing = useRef<View>('FRONT')
+  const reduce = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
 
-  // Profil du buste (rayon, hauteur), du bas vers l'encolure, tourné puis aplati en profondeur
-  const torso = useMemo(() => {
-    const pts = [
-      [b.hem, Y(hem)], [b.hem * 1.0, Y(hem - 0.06)], [b.waist, Y(0.58)], [b.chest, Y(0.4)], [b.chest, Y(0.335)],
-      [b.shoulder * 0.98, Y(0.26)], [b.shoulder * 0.82, Y(0.222)], [b.neck + 0.04, Y(0.2)], [b.neck, Y(0.19)],
-    ].map(([r, y]) => new THREE.Vector2(r, y))
-    return new THREE.LatheGeometry(pts, 64)
-  }, [b, hem])
-  useEffect(() => () => torso.dispose(), [torso])
+  useEffect(() => {
+    goal.current = { ...goal.current, y, distance }
+    invalidate()
+  }, [y, distance, invalidate])
+  useEffect(() => {
+    if (!request) return
+    goal.current = { y, ...goal.current, angle: request.angle }
+    invalidate()
+    // `y` ne doit pas relancer une rotation déjà demandée
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request, invalidate])
+  useEffect(() => {
+    if (takeovers > 0) goal.current = null
+  }, [takeovers])
 
-  const sx = b.shoulder
-  const sleeves = longSleeves
-    ? { length: 0.54, center: Y(0.5), x: sx + 0.014, tilt: 0.07, rTop: 0.074, rBottom: 0.052 }
-    : { length: 0.17, center: Y(0.3), x: sx + 0.055, tilt: 0.62, rTop: 0.078, rBottom: 0.066 }
+  useFrame((state, delta) => {
+    const c = state.controls as Controls | null
+    if (!c) return
+    const g = goal.current
+    if (g) {
+      const k = reduce ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 6)
+      let rest = Math.abs(g.y - c.target.y)
+      const offset = new THREE.Spherical().setFromVector3(c.object.position.clone().sub(c.target))
+      c.target.y += (g.y - c.target.y) * k
+      if (g.distance !== undefined) {
+        rest += Math.abs(g.distance - offset.radius)
+        offset.radius += (g.distance - offset.radius) * k
+      }
+      if (g.angle !== undefined) {
+        const turn = Math.atan2(Math.sin(g.angle - offset.theta), Math.cos(g.angle - offset.theta))
+        rest += Math.abs(turn)
+        offset.theta += turn * k
+      }
+      c.object.position.copy(c.target).add(new THREE.Vector3().setFromSpherical(offset))
+      c.update()
+      if (rest < 0.004) goal.current = null
+      invalidate()
+    }
+    if (spinning) return
+    const view: View = Math.abs(c.getAzimuthalAngle()) < Math.PI / 2 ? 'FRONT' : 'BACK'
+    if (view !== facing.current) {
+      facing.current = view
+      onFacing(view)
+    }
+  })
+  return null
+}
+
+/** Mannequin intégré : clic sur une zone pour la choisir, glisser sur un design pour le déplacer. */
+function DressedMannequin({ garmentCode, colorHex, mannequin, zones, placements, onSelectZone, onMove, front, back, onGrab }: Props & {
+  front: THREE.Texture | null; back: THREE.Texture | null; onGrab: (grabbing: boolean) => void
+}) {
+  const [drag, setDrag] = useState<{ zone: Zone; view: View; u: number; v: number; offsetX: number; offsetY: number } | null>(null)
+
+  const locate = (e: ThreeEvent<PointerEvent>, forced?: View) => {
+    const normalZ = e.face ? e.face.normal.clone().transformDirection(e.object.matrixWorld).z : 1
+    const view: View = forced ?? (normalZ >= 0 ? 'FRONT' : 'BACK')
+    return { view, ...toFrame(FRAMES[mannequin], view, e.point) }
+  }
+  const down = (e: ThreeEvent<PointerEvent>) => {
+    const at = locate(e)
+    const zone = zoneAt(zones, at.view, at.u, at.v)
+    if (!zone) return
+    onSelectZone(zone.code)
+    const placed = placements[zone.code]
+    if (!placed) return
+    onGrab(true)
+    setDrag({ zone, ...at, offsetX: placed.offsetX, offsetY: placed.offsetY })
+  }
+  const move = (e: ThreeEvent<PointerEvent>) => {
+    if (!drag) return
+    e.stopPropagation()
+    const at = locate(e, drag.view)
+    onMove(drag.zone.code, drag.offsetX + (at.u - drag.u) / drag.zone.width, drag.offsetY + (at.v - drag.v) / drag.zone.height)
+  }
+
+  // Le relâchement peut avoir lieu hors du vêtement, voire hors du canvas
+  useEffect(() => {
+    if (!drag) return
+    const end = () => {
+      setDrag(null)
+      onGrab(false)
+    }
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+    return () => {
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+    }
+  }, [drag, onGrab])
 
   return (
-    <group position={[0, -0.02, 0]}>
-      {/* Mannequin : tête, cou, bras */}
-      <mesh material={skin} position={[0, Y(0.035 + b.head * 1.1), 0]} scale={[1, 1.22, 1]} castShadow>
-        <sphereGeometry args={[b.head * 1.1, 48, 48]} />
-      </mesh>
-      <mesh material={skin} position={[0, Y(0.165), 0]} castShadow>
-        <cylinderGeometry args={[b.neck * 0.68, b.neck * 0.75, 0.1, 32]} />
-      </mesh>
-      {[1, -1].map((side) => (
-        <group key={side}>
-          {!longSleeves && (
-            <mesh material={skin} position={[side * (sx + 0.085), Y(0.55), 0]} rotation={[0, 0, side * 0.06]} castShadow>
-              <cylinderGeometry args={[0.042, 0.034, 0.44, 24]} />
-            </mesh>
-          )}
-          <mesh material={skin} position={[side * (sx + (longSleeves ? 0.07 : 0.1)), Y(0.78), 0.01]} scale={[0.8, 1.25, 0.6]} castShadow>
-            <sphereGeometry args={[0.04, 24, 24]} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Vêtement : buste + manches, avec designs projetés */}
-      <mesh geometry={torso} material={fabric} scale={[1, 1, DEPTH]} castShadow receiveShadow>
-        <Decals front={front} back={back} />
-      </mesh>
-      {[1, -1].map((side) => {
-        const position: Vec3 = [side * sleeves.x, sleeves.center - 0.02, 0]
-        const tilt = side * sleeves.tilt
-        return (
-          <mesh key={`sleeve-${side}`} material={fabric} position={position} rotation={[0, 0, tilt]} castShadow>
-            <cylinderGeometry args={[sleeves.rTop, sleeves.rBottom, sleeves.length, 32, 1, true]} />
-            {/* Zones « manche » : en vue de face uniquement */}
-            <SleeveFrontDecal texture={front} meshPosition={[position[0], position[1] + 0.02, 0]} tiltZ={tilt} />
-          </mesh>
-        )
-      })}
-
-      {/* Détails par vêtement */}
-      {code === 'POLO' && (
-        <mesh material={fabric} position={[0, Y(0.195), 0]} rotation={[Math.PI / 2.3, 0, 0]} scale={[1, 1, DEPTH * 1.4]}>
-          <torusGeometry args={[b.neck + 0.018, 0.016, 16, 48]} />
-        </mesh>
-      )}
-      {code === 'HOODIE' && (
-        <>
-          <mesh material={fabric} position={[0, Y(0.2), -0.01]} rotation={[Math.PI / 2.2, 0, 0]} scale={[1.05, 1, DEPTH * 1.6]} castShadow>
-            <torusGeometry args={[b.neck + 0.045, 0.034, 20, 48]} />
-          </mesh>
-          <mesh material={fabric} position={[0, Y(0.28), -b.chest * DEPTH - 0.01]} scale={[0.15, 0.13, 0.035]} castShadow>
-            <sphereGeometry args={[1, 32, 32]} />
-          </mesh>
-        </>
-      )}
-    </group>
+    <MannequinModel garmentCode={garmentCode} mannequin={mannequin} colorHex={colorHex} front={front} back={back} onPointerDown={down} onPointerMove={drag ? move : undefined} />
   )
 }
 
-// ---------- Modèle importé (GLB fourni par un modeleur 3D) ----------
+// ---------- Modèle importé en back-office (GLB fourni par un modeleur 3D) ----------
 
 function ImportedGarment({ model, colorHex, front, back }: { model: Model3d; colorHex: string; front: THREE.Texture | null; back: THREE.Texture | null }) {
   const gltf = useGLTF(model.modelUrl)
@@ -231,8 +235,6 @@ function ImportedGarment({ model, colorHex, front, back }: { model: Model3d; col
     const meshes: THREE.Mesh[] = []
     scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return
-      o.castShadow = true
-      o.receiveShadow = true
       const materials = Array.isArray(o.material) ? o.material : [o.material]
       const isFabric = !model.fabricMaterial || materials.some((m: THREE.Material) => m.name === model.fabricMaterial)
       if (isFabric) meshes.push(o)

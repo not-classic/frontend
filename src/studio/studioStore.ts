@@ -38,13 +38,13 @@ export const ZOOM_MAX = 2.5
 export const useStudioStore = create<StudioState>()((set) => ({
   mannequin: 'MALE',
   view: 'FRONT',
-  mode: '2d',
+  mode: '3d',
   zoom: 1,
   placements: {},
 
   // Changer de vêtement repart d'une toile vierge : zones et couleurs diffèrent d'un type à l'autre
   selectGarment: (id) =>
-    set((s) => (s.garmentTypeId === id ? s : { garmentTypeId: id, colorId: undefined, sizeId: undefined, placements: {}, selectedZone: undefined, view: 'FRONT', zoom: 1 })),
+    set((s) => (s.garmentTypeId === id ? s : { garmentTypeId: id, colorId: undefined, sizeId: undefined, placements: {}, selectedZone: undefined, zoom: 1 })),
   setMannequin: (mannequin) => set({ mannequin }),
   setColor: (colorId) => set({ colorId }),
   setSize: (sizeId) => set({ sizeId }),

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type Konva from 'konva'
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { Price } from '@/components/shop/Price'
@@ -23,11 +23,21 @@ import { DesignLibrary, GarmentPicker, PlacementControls, Segmented, ZoneList } 
 import { StudioScene, STUDIO_BACKDROP } from '@/studio/StudioScene'
 import { ZOOM_MAX, ZOOM_MIN, useStudioStore, type EditablePlacement } from '@/studio/studioStore'
 import { useImages } from '@/studio/useImages'
+import type { AngleRequest } from '@/studio/Studio3D'
+import { usePageTitle } from '@/i18n/live'
 
 const NUDGE = 0.01
 
-// Three.js (~150 Ko gzip) n'est téléchargé qu'au passage en vue 3D
-const Studio3D = lazy(() => import('@/studio/Studio3D'))
+// Three.js : fichier séparé, téléchargé en parallèle de la page (le mannequin 3D est la vue par défaut)
+const studio3d = import('@/studio/Studio3D')
+const Studio3D = lazy(() => studio3d)
+
+const ANGLES = [
+  { key: 'front', angle: 0 },
+  { key: 'left', angle: Math.PI / 2 },
+  { key: 'back', angle: Math.PI },
+  { key: 'right', angle: -Math.PI / 2 },
+] as const
 
 function useDebounced<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value)
@@ -46,6 +56,7 @@ export default function StudioPage() {
   const store = useStudioStore()
   const types = useStudioGarmentTypes()
   const shared = useSharedCustomization(sharedToken)
+  usePageTitle(t('studio.title'))
   const config = useStudioConfig(store.garmentTypeId)
   const designs = useDesigns()
 
@@ -90,18 +101,17 @@ export default function StudioPage() {
   }
 
   return (
-    <div className="mx-auto max-w-screen-2xl px-5 pb-32 pt-24 md:px-10 md:pt-32">
-      <header className="mb-8 md:mb-12">
-        <h1 className="text-5xl md:text-7xl">{t('studio.title')}</h1>
-        <p className="mt-4 max-w-xl text-mute">{t('studio.intro')}</p>
+    <div className="mx-auto max-w-screen-2xl px-5 pb-32 pt-24 md:px-10 md:pt-28">
+      <header className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        <h1 className="text-5xl md:text-6xl">{t('studio.title')}</h1>
+        <p className="max-w-xl text-sm text-mute md:text-base">{t('studio.intro')}</p>
       </header>
-      <GarmentPicker
-        types={types.data ?? []}
-        selectedId={store.garmentTypeId}
-        onSelect={store.selectGarment}
-      />
       {config.data && designs.data ? (
-        <StudioWorkspace key={config.data.id} config={config.data} designs={designs.data} />
+        <StudioWorkspace
+          config={config.data}
+          designs={designs.data}
+          picker={<GarmentPicker types={types.data ?? []} selectedId={store.garmentTypeId} onSelect={store.selectGarment} />}
+        />
       ) : (
         <div className="mt-10 aspect-[5/6] max-w-xl animate-pulse" style={{ backgroundColor: STUDIO_BACKDROP }} />
       )}
@@ -117,7 +127,10 @@ function StudioMessage({ text }: { text: string }) {
   )
 }
 
-function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: Design[] }) {
+const CANVAS_BUTTON =
+  'label border border-ink/25 bg-white/70 px-3 py-2 text-[0.62rem] tracking-[0.14em] text-ink backdrop-blur transition-colors hover:bg-ink hover:text-paper aria-pressed:bg-ink aria-pressed:text-paper'
+
+function StudioWorkspace({ config, designs, picker }: { config: StudioConfig; designs: Design[]; picker: ReactNode }) {
   const { t } = useTranslation()
   const store = useStudioStore()
   const addToCart = useCartStore((s) => s.add)
@@ -128,6 +141,14 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
   const [pan, setPan] = useState<{ x: number; y: number } | undefined>()
   const [action, setAction] = useState<'cart' | 'save' | null>(null)
   const [textures, setTextures] = useState<Textures | null>(null)
+  // Présentation : le mannequin tourne tout seul jusqu'à la première interaction (jamais si animations réduites)
+  const [spinning, setSpinning] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [fullBody, setFullBody] = useState(false)
+  const [request, setRequest] = useState<AngleRequest | null>(null)
+  const turnTo = (angle: number) => {
+    setSpinning(false)
+    setRequest({ angle, nonce: Date.now() })
+  }
   const [feedback, setFeedback] = useState<{ kind: 'ok' | 'error'; text: string; shareUrl?: string } | null>(null)
 
   const mockupFor = (view: 'FRONT' | 'BACK') =>
@@ -150,7 +171,7 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
     const el = containerRef.current
     if (!el) return
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(Math.min(640, Math.floor(entry.contentRect.width)))
+      if (entry) setWidth(Math.min(704, Math.floor(entry.contentRect.width)))
     })
     observer.observe(el)
     return () => observer.disconnect()
@@ -195,6 +216,7 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
     const initial = { designId: design.id, scale: target.code.startsWith('SLEEVE') ? 1 : 0.8, offsetX: 0, offsetY: 0, rotation: 0 }
     store.place(target.code, constrained(target.code, initial))
     if (target.view !== store.view) store.setView(target.view)
+    turnTo(target.view === 'FRONT' ? 0 : Math.PI)
     setFeedback(null)
   }
 
@@ -256,14 +278,14 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
   const hasMale = config.mockups.some((m) => m.mannequin === 'MALE')
 
   return (
-    <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
       {/* Canvas */}
       <section className="lg:sticky lg:top-24 lg:self-start">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <Segmented
-            label="Mode"
+            label={t('studio.mode')}
             value={store.mode}
-            options={[{ value: '2d', label: t('studio.view2d') }, { value: '3d', label: t('studio.view3d') }]}
+            options={[{ value: '3d', label: t('studio.view3d') }, { value: '2d', label: t('studio.view2d') }]}
             onChange={(v) => store.setMode(v as '2d' | '3d')}
           />
           {store.mode === '2d' && <Segmented
@@ -275,7 +297,13 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
               setPan(undefined)
             }}
           />}
-          {store.mode === '2d' && <div className="flex items-center gap-2" role="group" aria-label="Zoom">
+          {store.mode === '3d' && <Segmented
+            label={t('studio.angle')}
+            value={spinning ? '' : store.view === 'FRONT' ? 'front' : 'back'}
+            options={ANGLES.map((a) => ({ value: a.key, label: t(`studio.${a.key}`) }))}
+            onChange={(v) => turnTo(ANGLES.find((a) => a.key === v)!.angle)}
+          />}
+          {store.mode === '2d' && <div className="flex items-center gap-2" role="group" aria-label={t('studio.zoom')}>
             <button type="button" className="label h-9 w-9 border border-ink-line hover:border-paper disabled:opacity-30" aria-label={t('studio.zoomOut')} disabled={store.zoom <= ZOOM_MIN} onClick={() => { store.setZoom(store.zoom - 0.5); setPan(undefined) }}>−</button>
             <span className="label w-12 text-center tabular-nums text-mute">{Math.round(store.zoom * 100)}%</span>
             <button type="button" className="label h-9 w-9 border border-ink-line hover:border-paper disabled:opacity-30" aria-label={t('studio.zoomIn')} disabled={store.zoom >= ZOOM_MAX} onClick={() => { store.setZoom(store.zoom + 0.5); setPan(undefined) }}>+</button>
@@ -285,14 +313,14 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
           ref={containerRef}
           tabIndex={0}
           role="img"
-          aria-label={t('studio.canvasLabel', { view: store.view === 'FRONT' ? t('studio.front') : t('studio.back') })}
+          aria-label={store.mode === '3d' ? t('studio.canvas3dLabel') : t('studio.canvasLabel', { view: store.view === 'FRONT' ? t('studio.front') : t('studio.back') })}
           onKeyDown={onKeyDown}
-          className="relative w-full max-w-[640px] overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-signal"
+          className="relative w-full max-w-[640px] overflow-hidden lg:max-w-[max(26rem,min(44rem,calc((100dvh-15rem)*5/6)))] outline-none focus-visible:ring-2 focus-visible:ring-signal"
           style={{ backgroundColor: STUDIO_BACKDROP }}
         >
           {store.mode === '3d' && color ? (
             // data-lenis-prevent : la molette fait tourner / zoomer le modèle au lieu de faire défiler la page
-            <div className="aspect-[5/6] w-full" data-lenis-prevent>
+            <div className="relative aspect-[5/6] w-full" data-lenis-prevent>
               <Suspense fallback={<div className="label flex h-full items-center justify-center text-ink/60">{t('studio.loading3d')}</div>}>
                 <Studio3D
                   garmentCode={config.code}
@@ -301,8 +329,25 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
                   textures={textures}
                   model3d={config.model3d}
                   fallback={<p className="p-6 text-sm text-ink">{t('studio.unsupported3d')}</p>}
+                  zones={config.zones}
+                  placements={store.placements}
+                  fullBody={fullBody}
+                  spinning={spinning}
+                  request={request}
+                  onInteract={() => setSpinning(false)}
+                  onFacing={store.setView}
+                  onSelectZone={store.selectZone}
+                  onMove={(zone, offsetX, offsetY) => updatePlacement(zone, { offsetX, offsetY })}
                 />
               </Suspense>
+              <div className="absolute inset-x-3 bottom-3 flex justify-between gap-2">
+                <button type="button" aria-pressed={spinning} onClick={() => setSpinning((s) => !s)} className={CANVAS_BUTTON}>
+                  {t('studio.autoRotate')}
+                </button>
+                <button type="button" onClick={() => setFullBody((f) => !f)} className={CANVAS_BUTTON}>
+                  {t(fullBody ? 'studio.closeUp' : 'studio.fullBody')}
+                </button>
+              </div>
             </div>
           ) : mockup && color && ready ? (
             <StudioScene
@@ -328,11 +373,11 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
           )}
         </div>
         <p className="mt-3 text-xs text-mute">{store.mode === '3d' ? t('studio.view3dHint') : t('studio.placeHint')}</p>
-        {store.mode === '3d' && !config.model3d && <p className="mt-1 text-xs text-mute/70">{t('studio.model3dPlaceholder')}</p>}
       </section>
 
       {/* Commandes : tout le parcours est faisable au clavier, sans le canvas */}
       <section className="flex flex-col gap-8">
+        {picker}
         <div className="flex flex-wrap gap-8">
           <Segmented
             label={t('studio.mannequin')}
@@ -374,6 +419,7 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
           onSelect={(zone) => {
             store.selectZone(zone.code)
             if (zone.view !== store.view) store.setView(zone.view)
+            turnTo(zone.view === 'FRONT' ? 0 : Math.PI)
           }}
         />
 
@@ -465,6 +511,7 @@ function StudioWorkspace({ config, designs }: { config: StudioConfig; designs: D
           placements={store.placements}
           designsById={designsById}
           images={images}
+          selectedZone={store.selectedZone}
           onTextures={setTextures}
         />
       )}

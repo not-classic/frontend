@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepAcrossLanguages, useLang } from '@/i18n/live'
 import { get, post } from './client'
 import type { Money } from './types'
 
@@ -129,15 +129,12 @@ export interface CustomizationRequest extends QuoteRequest {
 
 // ---------- Hooks et appels ----------
 
-function useLang() {
-  return useTranslation().i18n.resolvedLanguage ?? 'fr'
-}
-
 export function useStudioGarmentTypes() {
   const lang = useLang()
   return useQuery({
     queryKey: ['studio', 'garment-types', lang],
     queryFn: () => get<GarmentTypeSummary[]>('/studio/garment-types'),
+    placeholderData: keepAcrossLanguages<GarmentTypeSummary[]>(['studio', 'garment-types', lang]),
   })
 }
 
@@ -147,11 +144,19 @@ export function useStudioConfig(garmentTypeId: number | undefined) {
     queryKey: ['studio', 'config', lang, garmentTypeId],
     queryFn: () => get<StudioConfig>(`/studio/garment-types/${garmentTypeId}/config`),
     enabled: garmentTypeId !== undefined,
+    // Le mannequin reste à l'écran pendant qu'on charge un autre vêtement (ou une autre langue)
+    placeholderData: keepPreviousData,
   })
 }
 
 export function useDesigns() {
-  return useQuery({ queryKey: ['studio', 'designs'], queryFn: () => get<Design[]>('/designs'), staleTime: 5 * 60_000 })
+  const lang = useLang()
+  return useQuery({
+    queryKey: ['studio', 'designs', lang],
+    queryFn: () => get<Design[]>('/designs'),
+    staleTime: 5 * 60_000,
+    placeholderData: keepAcrossLanguages<Design[]>(['studio', 'designs', lang]),
+  })
 }
 
 export function useSharedCustomization(token: string | null) {
@@ -161,6 +166,7 @@ export function useSharedCustomization(token: string | null) {
     queryFn: () => get<Customization>(`/customizations/${token}`),
     enabled: Boolean(token),
     staleTime: Infinity,
+    placeholderData: keepAcrossLanguages<Customization>(['studio', 'shared', lang, token]),
   })
 }
 

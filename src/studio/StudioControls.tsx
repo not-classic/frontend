@@ -205,7 +205,7 @@ export function DesignLibrary({
             onClick={() => onTag(tag)}
             className={`label border px-3 py-1.5 text-[0.65rem] ${activeTag === tag ? 'border-paper text-paper' : 'border-ink-line text-mute hover:text-paper'}`}
           >
-            {tag ?? t('studio.allDesigns')}
+            {tag ? t(`studio.tags.${tag}`, { defaultValue: tag }) : t('studio.allDesigns')}
           </button>
         ))}
       </div>

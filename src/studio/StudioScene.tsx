@@ -6,7 +6,7 @@ import type { Design, Mockup, StudioConfig, View, Zone } from '@/lib/api/studio'
 import { clampPlacement, containedSize, designAspect, zoneAspect } from './geometry'
 import type { EditablePlacement } from './studioStore'
 
-import { STUDIO_BACKDROP } from './constants'
+import { fabricFill, STUDIO_BACKDROP } from './constants'
 
 export { STUDIO_BACKDROP }
 
@@ -72,7 +72,7 @@ export const StudioScene = forwardRef<Konva.Stage, SceneProps>(function StudioSc
       )}
 
       <Layer>
-        {mask && !designsOnly && <Rect width={W} height={H} fill={colorHex} listening={false} />}
+        {mask && !designsOnly && <Rect width={W} height={H} fill={fabricFill(colorHex)} listening={false} />}
         {interactive &&
           zones.map((z) => (
             // Cible de clic transparente sous les designs
@@ -111,10 +111,12 @@ export const StudioScene = forwardRef<Konva.Stage, SceneProps>(function StudioSc
         {shadow && !designsOnly && <KImage image={shadow} width={W} height={H} globalCompositeOperation="multiply" listening={false} />}
       </Layer>
 
-      {interactive && (
+      {(interactive || designsOnly) && (
         <Layer listening={false}>
           {zones.map((z) => {
             const selected = z.code === props.selectedZone
+            // Sur le mannequin 3D, seule la zone choisie est dessinée
+            if (designsOnly && !selected) return null
             return (
               <Rect
                 key={`outline-${z.code}`}
